@@ -326,7 +326,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 2. TRỜI NẮNG RỰC RỠ: Tia Nắng God Rays + Bóng Râm Lá Cây 2 Bên */}
+      {/* 2. TRỜI NẮNG RỰC RỠ: Nắng Ấm + Dù Che Bãi Biển Bên Trái + Cành Trúc Đung Đưa Bên Phải */}
       {activeMode === 'sunny' && (
         <>
           {/* Quầng Nắng Mặt Trời Chói Lóa ở Góc Trên Phải */}
@@ -342,7 +342,17 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
             }}
           />
 
-          {/* Cảnh quan 2 bên: Bóng nhánh lá cây mùa hè che nhẹ ở rìa phải */}
+          {/* Cảnh quan bên trái: Hướng dương 🌻 / Ô che nắng ⛱️ nhã nhặn */}
+          <div className="absolute bottom-6 left-6 hidden lg:flex items-center gap-2 opacity-80 filter drop-shadow-md">
+            <span
+              className="text-4xl animate-bounce"
+              style={{ animationDuration: '3s' }}
+            >
+              🌻
+            </span>
+          </div>
+
+          {/* Cảnh quan bên phải: Bóng cành trúc mùa hè che nhẹ */}
           <div className="absolute inset-y-0 right-0 w-64 pointer-events-none opacity-30 dark:opacity-20 flex items-center justify-end pr-6">
             <svg
               viewBox="0 0 400 600"
@@ -362,81 +372,73 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 3. SƯƠNG MÙ LỮNG LỜ (FOG / MIST): Dải Sương Mù Mờ Áo & Mây 3 Lớp */}
+      {/* 3. TRỜI TUYẾT: ĐỌNG LỚP TUYẾT TRẮNG TRÊN GÁY LỊCH + NGƯỜI TUYẾT ⛄ BÊN TRÁI & CÂY THÔNG 🎄 BÊN PHẢI */}
+      {activeMode === 'snow' && (
+        <>
+          {/* Cảnh quan bên trái: Chú Người Tuyết ⛄ Đứng Đón Tuyết Rơi */}
+          <div className="absolute bottom-8 left-8 hidden lg:flex flex-col items-center opacity-90 filter drop-shadow-lg">
+            <span
+              className="text-5xl transform -rotate-6 animate-pulse"
+              style={{ animationDuration: '4s' }}
+            >
+              ⛄
+            </span>
+          </div>
+
+          {/* Cảnh quan bên phải: Cây Thông Mùa Đông 🎄 Phủ Tuyết */}
+          <div className="absolute bottom-8 right-8 hidden lg:flex flex-col items-center opacity-90 filter drop-shadow-lg">
+            <span
+              className="text-5xl transform rotate-3 animate-pulse"
+              style={{ animationDuration: '5s' }}
+            >
+              🎄
+            </span>
+          </div>
+        </>
+      )}
+
+      {/* 4. TRỜI MƯA / GIÔNG: Ô CHE MƯA ☂️ BÊN TRÁI & CHÚ ẾCH CON 🐸 */}
+      {(activeMode === 'rain' ||
+        activeMode === 'thunderstorm' ||
+        activeMode === 'drizzle') && (
+        <>
+          {/* Cảnh quan bên trái: Ô che mưa ☂️ & Chú ếch 🐸 */}
+          <div className="absolute bottom-8 left-8 hidden lg:flex items-center gap-2 opacity-85 filter drop-shadow-md">
+            <span className="text-4xl transform -rotate-12">☂️</span>
+            <span
+              className="text-2xl animate-bounce"
+              style={{ animationDuration: '2s' }}
+            >
+              🐸
+            </span>
+          </div>
+
+          {/* Mảng mây đen phủ đỉnh */}
+          <div className="absolute top-0 left-0 right-0 h-52 bg-gradient-to-b from-slate-900/45 via-slate-800/25 to-transparent pointer-events-none" />
+
+          {/* Giọt nước đọng trên mặt lịch */}
+          <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute top-[28%] left-[22%] w-3.5 h-3.5 rounded-full bg-gradient-to-br from-white/80 to-transparent border border-white/70 shadow-[inset_0_1px_3px_rgba(255,255,255,0.95),0_3px_6px_rgba(0,0,0,0.2)] backdrop-blur-[1px] opacity-90" />
+            <div className="absolute top-[32%] left-[23.5%] w-2.5 h-2.5 rounded-full bg-gradient-to-br from-white/80 to-transparent border border-white/70 shadow-[inset_0_1px_2px_rgba(255,255,255,0.95),0_2px_4px_rgba(0,0,0,0.2)] backdrop-blur-[1px] opacity-85" />
+            <div className="absolute top-[65%] left-[58%] w-4 h-4 rounded-full bg-gradient-to-br from-white/80 to-transparent border border-white/70 shadow-[inset_0_1px_3px_rgba(255,255,255,0.95),0_3px_6px_rgba(0,0,0,0.2)] backdrop-blur-[1px] opacity-90" />
+            <div className="absolute bottom-[10%] left-[18%] w-56 h-36 bg-sky-900/10 dark:bg-sky-400/10 rounded-full blur-2xl" />
+          </div>
+        </>
+      )}
+
+      {/* 5. SƯƠNG MÙ: Dải Mây Trôi Mờ Ảo */}
       {activeMode === 'fog' && (
         <>
-          {/* Lớp sương phủ hơi nước nhạt toàn màn hình */}
           <div className="absolute inset-0 bg-slate-300/20 dark:bg-slate-700/25 backdrop-blur-[1.5px] pointer-events-none" />
-
-          {/* Dải mây sương mù 1 trôi chậm ở đỉnh */}
           <div
             className="absolute top-0 left-0 w-[200%] h-48 bg-gradient-to-r from-white/30 via-slate-200/50 to-white/30 dark:from-slate-800/40 dark:via-slate-700/60 dark:to-slate-800/40 blur-2xl pointer-events-none animate-pulse"
             style={{ animationDuration: '8s' }}
           />
-          {/* Dải mây sương mù 2 trôi tầm giữa */}
           <div
             className="absolute top-1/3 left-0 w-[200%] h-64 bg-gradient-to-r from-slate-100/30 via-white/40 to-slate-100/30 dark:from-slate-900/30 dark:via-slate-800/50 dark:to-slate-900/30 blur-3xl pointer-events-none animate-pulse"
             style={{ animationDuration: '12s' }}
           />
         </>
-      )}
-
-      {/* 4. TRỜI TUYẾT: Lớp Tuyết Phủ Đọng Mép Lịch & Cành Thông Mùa Đông 2 Bên Trống */}
-      {activeMode === 'snow' && (
-        <>
-          {/* Cảnh quan 2 bên: Cành thông mùa đông phủ tuyết ở rìa trái & rìa phải */}
-          <div className="absolute inset-y-0 left-0 w-64 pointer-events-none opacity-40 dark:opacity-30 flex items-center justify-start pl-4">
-            <svg
-              viewBox="0 0 200 600"
-              className="w-[300px] h-[550px] text-slate-200/80 dark:text-slate-700/80 filter drop-shadow-sm"
-            >
-              <path
-                d="M 0 100 L 90 150 L 30 160 L 110 220 L 40 230 L 130 300 L 0 350 Z"
-                fill="currentColor"
-              />
-              <circle cx="90" cy="150" r="8" fill="#ffffff" opacity="0.9" />
-              <circle cx="110" cy="220" r="10" fill="#ffffff" opacity="0.9" />
-              <circle cx="130" cy="300" r="12" fill="#ffffff" opacity="0.9" />
-            </svg>
-          </div>
-          <div className="absolute inset-y-0 right-0 w-64 pointer-events-none opacity-40 dark:opacity-30 flex items-center justify-end pr-4">
-            <svg
-              viewBox="0 0 200 600"
-              className="w-[300px] h-[550px] text-slate-200/80 dark:text-slate-700/80 filter drop-shadow-sm transform scale-x-[-1]"
-            >
-              <path
-                d="M 0 100 L 90 150 L 30 160 L 110 220 L 40 230 L 130 300 L 0 350 Z"
-                fill="currentColor"
-              />
-              <circle cx="90" cy="150" r="8" fill="#ffffff" opacity="0.9" />
-              <circle cx="110" cy="220" r="10" fill="#ffffff" opacity="0.9" />
-              <circle cx="130" cy="300" r="12" fill="#ffffff" opacity="0.9" />
-            </svg>
-          </div>
-        </>
-      )}
-
-      {/* 5. Mảng Mây Đen khi Mưa / Giông bão */}
-      {(activeMode === 'rain' ||
-        activeMode === 'drizzle' ||
-        activeMode === 'thunderstorm') && (
-        <div className="absolute top-0 left-0 right-0 h-52 bg-gradient-to-b from-slate-900/45 via-slate-800/25 to-transparent pointer-events-none" />
-      )}
-
-      {/* 6. Mảng Giọt Nước Đọng Ướt Giấy Lịch (Water Droplets) khi trời mưa */}
-      {(activeMode === 'rain' ||
-        activeMode === 'thunderstorm' ||
-        activeMode === 'drizzle') && (
-        <div className="absolute inset-0 pointer-events-none">
-          {/* Giọt nước 1 */}
-          <div className="absolute top-[28%] left-[22%] w-3.5 h-3.5 rounded-full bg-gradient-to-br from-white/80 to-transparent border border-white/70 shadow-[inset_0_1px_3px_rgba(255,255,255,0.95),0_3px_6px_rgba(0,0,0,0.2)] backdrop-blur-[1px] opacity-90" />
-          {/* Giọt nước 2 */}
-          <div className="absolute top-[32%] left-[23.5%] w-2.5 h-2.5 rounded-full bg-gradient-to-br from-white/80 to-transparent border border-white/70 shadow-[inset_0_1px_2px_rgba(255,255,255,0.95),0_2px_4px_rgba(0,0,0,0.2)] backdrop-blur-[1px] opacity-85" />
-          {/* Giọt nước 3 */}
-          <div className="absolute top-[65%] left-[58%] w-4 h-4 rounded-full bg-gradient-to-br from-white/80 to-transparent border border-white/70 shadow-[inset_0_1px_3px_rgba(255,255,255,0.95),0_3px_6px_rgba(0,0,0,0.2)] backdrop-blur-[1px] opacity-90" />
-          {/* Vệt loang ẩm nhẹ góc dưới */}
-          <div className="absolute bottom-[10%] left-[18%] w-56 h-36 bg-sky-900/10 dark:bg-sky-400/10 rounded-full blur-2xl" />
-        </div>
       )}
     </div>
   )
