@@ -57,6 +57,7 @@
 .vn button {
   font-family: inherit;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .vn button:focus-visible,
@@ -583,57 +584,88 @@
   padding-right: 6px;
 }
 
-@media (max-width: 720px) {
+/* Tối ưu hóa Responsive cho Mobile (Màn hình < 768px & < 640px) */
+@media (max-width: 768px) {
   .vn-header {
-    padding: 10px 16px;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .vn-logo span {
+    font-size: 20px;
   }
   .vn-main {
-    padding: 10px 12px 24px;
-    gap: 14px;
+    padding: 8px 12px 20px;
+    gap: 16px;
+    flex-direction: column;
+  }
+  .vn-left,
+  .vn-right {
+    max-width: 100%;
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .vn-top {
+    padding: 12px 14px;
+    gap: 8px 12px;
   }
   .vn-title {
-    font-size: 22px;
+    font-size: 21px;
+  }
+  .vn-sub {
+    font-size: 11.5px;
+  }
+  .vn-top .vn-iconbtn,
+  .vn-top .vn-primary {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
   }
   .vn-wd {
     padding: 6px 0;
-    font-size: 11px;
+    font-size: 11.5px;
   }
   .vn-cell {
-    min-height: 50px;
-    padding: 3px;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    position: relative;
-  }
-  .vn-cell .vn-top2 {
-    justify-content: center;
+    padding: 4px 4px;
   }
   .vn-num {
-    font-size: 18px;
+    font-size: 17px;
   }
   .vn-lunar {
-    display: none;
+    font-size: 11px;
   }
-  .vn-lm {
-    display: block !important;
-  }
-  .vn-ev,
-  .vn-cc {
-    display: none;
-  }
-  .vn-dot {
-    display: block !important;
+  .vn-ev {
+    font-size: 10px;
   }
   .vn-hero {
     padding: 14px;
-    border-radius: 14px;
   }
   .vn-big {
-    font-size: 40px;
+    font-size: 38px;
   }
   .vn-lbig {
-    font-size: 24px;
+    font-size: 28px;
+  }
+  .vn-legend {
+    font-size: 11px;
+    gap: 4px 12px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .vn-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .vn-top > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .vn-num {
+    font-size: 16px;
+  }
+  .vn-lunar {
+    font-size: 10px;
   }
 }
 

@@ -22,6 +22,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [lightningFlash, setLightningFlash] = useState<boolean>(false)
   const [lightningPath, setLightningPath] = useState<string>('')
+  const [accumulationProgress, setAccumulationProgress] = useState<number>(0.1)
 
   // Xác định mode thời tiết thực tế
   const activeMode = React.useMemo<WeatherMode>(() => {
@@ -36,6 +37,16 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
     if (code === 45 || code === 48) return 'fog'
     return 'sunny'
   }, [weather, overrideMode])
+
+  // Tăng dần mức độ đọng tuyết / đọng nước ở đáy màn hình theo thời gian (Vật lý đọng dần)
+  useEffect(() => {
+    setAccumulationProgress(0.1) // Reset mức đọng ban đầu (10%)
+    const timer = setInterval(() => {
+      setAccumulationProgress((prev) => Math.min(1.0, prev + 0.012))
+    }, 200)
+
+    return () => clearInterval(timer)
+  }, [activeMode])
 
   // Canvas Vật lý Hạt 60fps sinh động (Collision với cạnh trên của Lịch Để Bàn)
   useEffect(() => {
@@ -298,6 +309,10 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
     return () => clearInterval(interval)
   }, [activeMode])
 
+  // Chiều cao đọng tuyết / đọng nước nảy dần theo thời gian (Vật lý)
+  const snowBankHeight = Math.round(3 + accumulationProgress * 22) // Tích tụ từ 3px -> 25px
+  const rainPuddleHeight = Math.round(2 + accumulationProgress * 16) // Tích tụ từ 2px -> 18px
+
   return (
     <div
       className="fixed inset-0 pointer-events-none z-40 overflow-hidden select-none"
@@ -372,17 +387,27 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 3. TRỜI TUYẾT: ĐỌNG LỚP TUYẾT DÀY Ở ĐÁY MÀN HÌNH + NGƯỜI TUYẾT ⛄ BÊN TRÁI & CÂY THÔNG 🎄 BÊN PHẢI */}
+      {/* 3. TRỜI TUYẾT: ĐỌNG LỚP TUYẾT TÍCH TỤ DÀY DẦN Ở ĐÁY MÀN HÌNH + NGƯỜI TUYẾT ⛄ BÊN TRÁI & CÂY THÔNG 🎄 BÊN PHẢI */}
       {activeMode === 'snow' && (
         <>
-          {/* Lớp Tuyết Đọng Dày ở Đáy Màn Hình (Snow Accumulation Drift Bank) */}
+          {/* Lớp Tuyết Đọng Dày Dần theo thời gian ở Đáy Màn Hình (Accumulated Snow Drift Bank) */}
           <div
-            className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-white via-white/95 to-transparent pointer-events-none z-50 filter drop-shadow-[0_-3px_8px_rgba(255,255,255,0.85)]"
+            className="absolute bottom-0 left-0 right-0 pointer-events-none z-50 filter drop-shadow-[0_-3px_8px_rgba(255,255,255,0.85)] transition-all duration-300"
             style={{
+              height: `${snowBankHeight}px`,
+              background:
+                'linear-gradient(to top, #ffffff, rgba(255, 255, 255, 0.95), transparent)',
               clipPath: 'ellipse(55% 85% at 50% 100%)',
+              opacity: 0.3 + accumulationProgress * 0.68,
             }}
           />
-          <div className="absolute bottom-0 left-0 right-0 h-3 bg-white pointer-events-none z-50 opacity-95" />
+          <div
+            className="absolute bottom-0 left-0 right-0 bg-white pointer-events-none z-50 transition-all duration-300"
+            style={{
+              height: `${Math.max(2, Math.round(snowBankHeight * 0.4))}px`,
+              opacity: 0.5 + accumulationProgress * 0.48,
+            }}
+          />
 
           {/* Cảnh quan bên trái: Chú Người Tuyết ⛄ Đứng Đón Tuyết Rơi */}
           <div className="absolute bottom-7 left-8 hidden lg:flex flex-col items-center opacity-95 filter drop-shadow-lg z-50">
@@ -406,13 +431,20 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 4. TRỜI MƯA / GIÔNG: NƯỚC MƯA ĐỌNG ĐÁY MÀN HÌNH + Ô CHE MƯA ☂️ BÊN TRÁI & CHÚ ẾCH CON 🐸 */}
+      {/* 4. TRỜI MƯA / GIÔNG: NƯỚC MƯA ĐỌNG TÍCH TỤ DÀY DẦN ĐÁY MÀN HÌNH + Ô CHE MƯA ☂️ BÊN TRÁI & CHÚ ẾCH CON 🐸 */}
       {(activeMode === 'rain' ||
         activeMode === 'thunderstorm' ||
         activeMode === 'drizzle') && (
         <>
-          {/* Vũng Nước Mưa Đọng ở Đáy Màn Hình (Rainwater Puddle Reflection) */}
-          <div className="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-sky-400/30 via-sky-300/15 to-transparent border-t border-sky-300/40 backdrop-blur-[1px] pointer-events-none z-50" />
+          {/* Vũng Nước Mưa Đọng Dày Dần ở Đáy Màn Hình (Accumulated Rainwater Puddle) */}
+          <div
+            className="absolute bottom-0 left-0 right-0 border-t border-sky-300/40 backdrop-blur-[1px] pointer-events-none z-50 transition-all duration-300"
+            style={{
+              height: `${rainPuddleHeight}px`,
+              background: `linear-gradient(to top, rgba(56, 189, 248, ${0.15 + accumulationProgress * 0.25}), rgba(125, 211, 252, ${0.05 + accumulationProgress * 0.1}), transparent)`,
+              opacity: 0.4 + accumulationProgress * 0.55,
+            }}
+          />
 
           {/* Cảnh quan bên trái: Ô che mưa ☂️ & Chú ếch 🐸 */}
           <div className="absolute bottom-6 left-8 hidden lg:flex items-center gap-2 opacity-90 filter drop-shadow-md z-50">
@@ -438,17 +470,16 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 5. SƯƠNG MÙ: Dải Mây Trôi Mờ Ảo */}
+      {/* 5. SƯƠNG MÙ NHẸ NHÀNG (FOG / MIST): Tinh khôi, mờ ảo nhẹ 100% rõ nét chữ */}
       {activeMode === 'fog' && (
         <>
-          <div className="absolute inset-0 bg-slate-300/20 dark:bg-slate-700/25 backdrop-blur-[1.5px] pointer-events-none" />
+          {/* Lớp sương phủ mờ nhẹ nhàng ở viền ngoài, bảo đảm chữ ở trung tâm luôn rõ nét 100% */}
+          <div className="absolute top-0 left-0 right-0 h-36 bg-gradient-to-b from-slate-200/35 via-white/20 to-transparent dark:from-slate-800/40 dark:via-slate-700/20 dark:to-transparent pointer-events-none opacity-60 blur-lg" />
+
+          {/* Dải mây sương trôi nhẹ ở dải đỉnh */}
           <div
-            className="absolute top-0 left-0 w-[200%] h-48 bg-gradient-to-r from-white/30 via-slate-200/50 to-white/30 dark:from-slate-800/40 dark:via-slate-700/60 dark:to-slate-800/40 blur-2xl pointer-events-none animate-pulse"
-            style={{ animationDuration: '8s' }}
-          />
-          <div
-            className="absolute top-1/3 left-0 w-[200%] h-64 bg-gradient-to-r from-slate-100/30 via-white/40 to-slate-100/30 dark:from-slate-900/30 dark:via-slate-800/50 dark:to-slate-900/30 blur-3xl pointer-events-none animate-pulse"
-            style={{ animationDuration: '12s' }}
+            className="absolute top-0 left-0 w-[200%] h-32 bg-gradient-to-r from-white/20 via-slate-100/35 to-white/20 dark:from-slate-800/30 dark:via-slate-700/40 dark:to-slate-800/30 blur-xl pointer-events-none animate-pulse"
+            style={{ animationDuration: '9s' }}
           />
         </>
       )}

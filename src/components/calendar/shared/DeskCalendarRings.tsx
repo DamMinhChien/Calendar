@@ -11,11 +11,16 @@ export const DeskCalendarRings: React.FC<DeskCalendarRingsProps> = ({
 }) => {
   return (
     <div
-      className={`relative w-full h-6 flex items-center justify-between px-8 -mb-3 z-30 pointer-events-none select-none ${className}`}
+      className={`relative w-full h-6 flex items-center justify-between px-4 sm:px-8 -mb-3 z-30 pointer-events-none select-none ${className}`}
       aria-hidden="true"
     >
       {Array.from({ length: ringCount }).map((_, i) => (
-        <div key={i} className="relative flex items-center justify-center">
+        <div
+          key={i}
+          className={`relative flex items-center justify-center ${
+            i >= 7 ? 'hidden sm:flex' : ''
+          }`}
+        >
           {/* Lỗ đục giấy đôi mỏng mờ (#0f3d26) */}
           <div className="flex items-center gap-1">
             <div className="w-2 h-2.5 rounded-full bg-[#0d2e1c] dark:bg-[#07190f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)] border border-black/20" />
