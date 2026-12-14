@@ -1,5 +1,6 @@
 import ky from 'ky'
 import { format, addDays, startOfDay, isBefore, isAfter } from 'date-fns'
+import { toast } from 'sonner'
 
 export interface LocationInfo {
   name: string
@@ -357,7 +358,13 @@ export async function searchOpenMeteoLocations(
       lat: r.latitude,
       lon: r.longitude,
     }))
-  } catch (e) {
+  } catch (e: any) {
+    if (
+      typeof window !== 'undefined' &&
+      (!navigator.onLine || e?.name === 'HTTPError')
+    ) {
+      toast.error('Lỗi kết nối mạng khi tìm kiếm địa điểm')
+    }
     return []
   }
 }
@@ -514,8 +521,20 @@ export async function fetchWeatherForDate(
 
     weatherCache.set(cacheKey, result)
     return result
-  } catch (err) {
+  } catch (err: any) {
     console.warn('Lỗi khi tải thời tiết từ Open-Meteo via ky:', err)
+    if (
+      typeof window !== 'undefined' &&
+      (!navigator.onLine ||
+        err?.name === 'HTTPError' ||
+        err?.name === 'TypeError')
+    ) {
+      toast.error(
+        isEn
+          ? 'Network error: Unable to load weather data'
+          : 'Lỗi kết nối mạng: Không thể tải dữ liệu thời tiết',
+      )
+    }
     return null
   }
 }

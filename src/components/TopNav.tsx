@@ -57,7 +57,6 @@ export default function TopNav() {
   const {
     theme,
     setTheme,
-    setSearchOpen,
     setContactOpen,
     isFallingEffectActive,
     toggleFallingEffect,
@@ -114,7 +113,7 @@ export default function TopNav() {
   return (
     <header className="sticky top-0 z-50 w-full h-16 shrink-0 bg-background/75 backdrop-blur-xl border-b border-border/60">
       <div className="max-w-7xl mx-auto h-full px-4 md:px-8 flex items-center gap-3">
-        {/* Logo dùng ảnh logo.png vừa được copy từ Downloads */}
+        {/* Logo */}
         <Link
           to={href('/')}
           className="flex items-center gap-2.5 mr-2 shrink-0 hover:opacity-85 transition-opacity"
@@ -203,28 +202,6 @@ export default function TopNav() {
 
         {/* Hành động bên phải */}
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            className="hidden 2xl:flex items-center gap-2 h-10 w-60 rounded-full border border-border bg-card/80 px-4 text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors"
-          >
-            <span className="material-symbols-outlined text-[18px]">
-              search
-            </span>
-            <span className="flex-1 text-left">{t('nav.searchTools')}</span>
-            <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-semibold">
-              Ctrl K
-            </kbd>
-          </button>
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            aria-label={t('nav.search')}
-            className="2xl:hidden w-10 h-10 rounded-full hover:bg-muted flex items-center justify-center text-muted-foreground"
-          >
-            <span className="material-symbols-outlined">search</span>
-          </button>
-
           <button
             type="button"
             onClick={() => {

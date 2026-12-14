@@ -1,13 +1,12 @@
 import { useEffect } from 'react'
-import { useHotkeys } from 'react-hotkeys-hook'
+import { Toaster } from 'sonner'
 import { useAppStore } from '../store/useAppStore'
-import CommandPalette from './CommandPalette'
 import ContactModal from './ContactModal'
 import FallingEffect from './FallingEffect'
 
-/** Island toàn cục: đồng bộ theme, phím tắt Ctrl+K, các modal và hiệu ứng rơi. */
+/** Island toàn cục: đồng bộ theme, các modal, hiệu ứng rơi và Toaster thông báo. */
 export default function Overlays() {
-  const { theme, setSearchOpen, isFallingEffectActive } = useAppStore()
+  const { theme, isFallingEffectActive } = useAppStore()
 
   // Đồng bộ class dark/light lên <html>
   useEffect(() => {
@@ -24,17 +23,11 @@ export default function Overlays() {
     root.classList.add(theme)
   }, [theme])
 
-  // Ctrl+K / Cmd+K mở tìm kiếm
-  useHotkeys('mod+k', (e) => {
-    e.preventDefault()
-    setSearchOpen(true)
-  })
-
   return (
     <>
-      <CommandPalette />
       <ContactModal />
       <FallingEffect active={isFallingEffectActive} />
+      <Toaster position="bottom-right" richColors closeButton />
     </>
   )
 }

@@ -35,6 +35,7 @@
     "react-dropzone": "^20.2.1",
     "react-hotkeys-hook": "^5.4.0",
     "react-i18next": "^18.0.3",
+    "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "zustand": "^5.1.0"
   },
