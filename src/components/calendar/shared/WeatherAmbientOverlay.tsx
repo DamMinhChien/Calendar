@@ -8,6 +8,7 @@ import {
 export type WeatherMode =
   | 'auto'
   | 'sunny'
+  | 'cloudy'
   | 'drizzle'
   | 'rain'
   | 'thunderstorm'
@@ -16,7 +17,7 @@ export type WeatherMode =
 
 interface WeatherAmbientOverlayProps {
   weather: DayWeatherData | null
-  overrideMode?: WeatherMode // Chế độ test demo (Nắng / Mưa phùn / Mưa rào / Giông sét / Tuyết / Sương mù)
+  overrideMode?: WeatherMode // Chế độ test demo (Nắng / Mây / Mưa phùn / Mưa rào / Giông sét / Tuyết / Sương mù)
   overrideWmoCode?: number | 'auto' // Chọn 1 trong 28 mã WMO trực tiếp để test
 }
 
@@ -135,8 +136,25 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
       alpha: number
       pulse: number
     }[] = []
+    let hailstones: {
+      x: number
+      y: number
+      vx: number
+      vy: number
+      radius: number
+    }[] = []
 
     // --- CẤU HÌNH HẠT THEO 28 MÃ WMO ---
+    if (wmoOverlayConfig?.hasHail) {
+      hailstones = Array.from({ length: 28 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: -2 - Math.random() * 2,
+        vy: (18 + Math.random() * 8) * speedMult,
+        radius: wmoOverlayConfig.hailSize ?? 3.5,
+      }))
+    }
+
     if (activeMode === 'drizzle') {
       // Mưa phùn: Hạt nhỏ mịn, rơi chậm, mật độ mờ nhẹ lơ lửng
       raindrops = Array.from({ length: count }, () => ({
@@ -169,7 +187,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         swaySpeed: 0.015 + Math.random() * 0.03,
         alpha: 0.65 + Math.random() * 0.35,
       }))
-    } else if (activeMode === 'sunny') {
+    } else if (activeMode === 'sunny' || activeMode === 'cloudy') {
       sunDusts = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -258,7 +276,40 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         }
       }
 
-      // --- 2. RENDER TUYẾT RƠI (SNOW) ---
+      // --- 2. RENDER MƯA ĐÁ NẢY TÓE (HAIL - Mã WMO 96 & 99) ---
+      if (wmoOverlayConfig?.hasHail) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.8)'
+        ctx.lineWidth = 1
+
+        for (const h of hailstones) {
+          ctx.beginPath()
+          ctx.arc(h.x, h.y, h.radius, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.stroke()
+
+          h.x += h.vx
+          h.y += h.vy
+
+          if (
+            cardRect &&
+            h.y + h.radius >= cardRect.top &&
+            h.y + h.radius <= cardRect.top + 20 &&
+            h.x >= cardRect.left &&
+            h.x <= cardRect.right
+          ) {
+            // Nảy bắn hạt mưa đá
+            h.vy = -h.vy * 0.35
+            h.vx = (Math.random() - 0.5) * 6
+          } else if (h.y > height) {
+            h.y = -20
+            h.x = Math.random() * width
+            h.vy = (18 + Math.random() * 8) * speedMult
+          }
+        }
+      }
+
+      // --- 3. RENDER TUYẾT RƠI (SNOW) ---
       if (activeMode === 'snow') {
         for (const s of snowflakes) {
           s.sway += s.swaySpeed
@@ -277,8 +328,8 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         }
       }
 
-      // --- 3. RENDER HẠT BỤI NẮNG VÀNG LƠ LỬNG (SUN DUST) ---
-      if (activeMode === 'sunny') {
+      // --- 4. RENDER HẠT BỤI NẮNG VÀNG LƠ LỬNG (SUN DUST) ---
+      if (activeMode === 'sunny' || activeMode === 'cloudy') {
         for (const d of sunDusts) {
           d.x += d.vx
           d.y += d.vy
@@ -414,6 +465,14 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
             </svg>
           </div>
         </>
+      )}
+
+      {/* 2.1 TRỜI NHIỀU MÂY / ÂM U (CLOUDY) */}
+      {activeMode === 'cloudy' && (
+        <div
+          className="absolute top-0 left-0 right-0 h-44 bg-gradient-to-b from-slate-500/20 via-slate-400/10 to-transparent pointer-events-none animate-pulse"
+          style={{ animationDuration: '5s' }}
+        />
       )}
 
       {/* 3. TRỜI TUYẾT: ĐỌNG LỚP TUYẾT TÍCH TỤ DÀY DẦN Ở ĐÁY MÀN HÌNH + NGƯỜI TUYẾT ⛄ BÊN TRÁI & CÂY THÔNG 🎄 BÊN PHẢI */}

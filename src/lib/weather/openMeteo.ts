@@ -229,59 +229,79 @@ export const WMO_WEATHER_CODES: Record<number, WmoWeatherCode> = {
 }
 
 export interface WmoOverlayConfig {
-  mode: 'sunny' | 'fog' | 'drizzle' | 'rain' | 'thunderstorm' | 'snow'
+  code: number
+  mode:
+    | 'sunny'
+    | 'cloudy'
+    | 'fog'
+    | 'drizzle'
+    | 'rain'
+    | 'thunderstorm'
+    | 'snow'
   particleCount: number
   speedMultiplier: number
   dropLength?: number
+  hasHail?: boolean // Mưa đá (Mã 96, 99)
+  hailSize?: number
+  isFreezing?: boolean // Đóng băng (Mã 48, 56, 57, 66, 67)
   description: string
 }
 
 /** Ánh xạ 100% ĐẦY ĐỦ VÀ CHÍNH XÁC toàn bộ 28 Mã WMO Weather Code sang Cấu hình Hạt Ambient Overlay */
 export const WMO_CODE_OVERLAY_MAP: Record<number, WmoOverlayConfig> = {
   0: {
+    code: 0,
     mode: 'sunny',
     particleCount: 45,
     speedMultiplier: 1.0,
     description: 'Trời quang đẵng, nắng',
   },
   1: {
+    code: 1,
     mode: 'sunny',
-    particleCount: 35,
+    particleCount: 30,
     speedMultiplier: 0.8,
     description: 'Ít mây, nắng nhẹ',
   },
   2: {
-    mode: 'sunny',
-    particleCount: 25,
+    code: 2,
+    mode: 'cloudy',
+    particleCount: 20,
     speedMultiplier: 0.7,
     description: 'Mây rải rác',
   },
   3: {
-    mode: 'sunny',
-    particleCount: 30,
+    code: 3,
+    mode: 'cloudy',
+    particleCount: 40,
     speedMultiplier: 0.9,
     description: 'Nhiều mây, âm u',
   },
   45: {
+    code: 45,
     mode: 'fog',
     particleCount: 30,
     speedMultiplier: 0.5,
     description: 'Có sương mù',
   },
   48: {
+    code: 48,
     mode: 'fog',
-    particleCount: 50,
+    particleCount: 55,
     speedMultiplier: 0.6,
+    isFreezing: true,
     description: 'Sương mù giá lạnh',
   },
   51: {
+    code: 51,
     mode: 'drizzle',
-    particleCount: 55,
+    particleCount: 50,
     speedMultiplier: 0.6,
     dropLength: 4,
     description: 'Mưa phun nhẹ',
   },
   53: {
+    code: 53,
     mode: 'drizzle',
     particleCount: 75,
     speedMultiplier: 0.8,
@@ -289,137 +309,165 @@ export const WMO_CODE_OVERLAY_MAP: Record<number, WmoOverlayConfig> = {
     description: 'Mưa phun vừa',
   },
   55: {
+    code: 55,
     mode: 'drizzle',
-    particleCount: 95,
+    particleCount: 100,
     speedMultiplier: 1.0,
     dropLength: 8,
     description: 'Mưa phun nặng hạt',
   },
   56: {
+    code: 56,
     mode: 'drizzle',
     particleCount: 65,
     speedMultiplier: 0.7,
     dropLength: 5,
+    isFreezing: true,
     description: 'Mưa phun băng nhẹ',
   },
   57: {
+    code: 57,
     mode: 'drizzle',
-    particleCount: 85,
+    particleCount: 90,
     speedMultiplier: 0.9,
     dropLength: 7,
+    isFreezing: true,
     description: 'Mưa phun băng nặng',
   },
   61: {
+    code: 61,
     mode: 'rain',
     particleCount: 75,
     speedMultiplier: 1.0,
-    dropLength: 14,
+    dropLength: 13,
     description: 'Mưa nhỏ rải rác',
   },
   63: {
+    code: 63,
     mode: 'rain',
-    particleCount: 98,
+    particleCount: 100,
     speedMultiplier: 1.3,
     dropLength: 18,
     description: 'Mưa vừa',
   },
   65: {
+    code: 65,
     mode: 'rain',
-    particleCount: 135,
+    particleCount: 140,
     speedMultiplier: 1.6,
     dropLength: 22,
     description: 'Mưa to nặng hạt',
   },
   66: {
+    code: 66,
     mode: 'rain',
     particleCount: 85,
     speedMultiplier: 1.1,
     dropLength: 15,
+    isFreezing: true,
     description: 'Mưa băng nhẹ',
   },
   67: {
+    code: 67,
     mode: 'rain',
-    particleCount: 115,
+    particleCount: 120,
     speedMultiplier: 1.4,
     dropLength: 20,
+    isFreezing: true,
     description: 'Mưa băng nặng',
   },
   71: {
+    code: 71,
     mode: 'snow',
-    particleCount: 55,
+    particleCount: 50,
     speedMultiplier: 0.7,
     description: 'Tuyết rơi nhẹ',
   },
   73: {
+    code: 73,
     mode: 'snow',
-    particleCount: 85,
+    particleCount: 80,
     speedMultiplier: 1.0,
     description: 'Tuyết rơi vừa',
   },
   75: {
+    code: 75,
     mode: 'snow',
-    particleCount: 125,
-    speedMultiplier: 1.4,
+    particleCount: 130,
+    speedMultiplier: 1.5,
     description: 'Tuyết rơi nhiều',
   },
   77: {
+    code: 77,
     mode: 'snow',
-    particleCount: 65,
-    speedMultiplier: 0.8,
+    particleCount: 70,
+    speedMultiplier: 1.8,
     description: 'Hạt tuyết',
   },
   80: {
+    code: 80,
     mode: 'rain',
     particleCount: 85,
     speedMultiplier: 1.1,
-    dropLength: 15,
+    dropLength: 14,
     description: 'Mưa rào nhẹ',
   },
   81: {
+    code: 81,
     mode: 'rain',
-    particleCount: 110,
+    particleCount: 115,
     speedMultiplier: 1.4,
     dropLength: 19,
     description: 'Mưa rào vừa',
   },
   82: {
+    code: 82,
     mode: 'rain',
-    particleCount: 145,
+    particleCount: 155,
     speedMultiplier: 1.8,
-    dropLength: 24,
+    dropLength: 25,
     description: 'Mưa rào rất to',
   },
   85: {
+    code: 85,
     mode: 'snow',
     particleCount: 75,
-    speedMultiplier: 0.9,
+    speedMultiplier: 1.0,
     description: 'Mưa rào tuyết nhẹ',
   },
   86: {
+    code: 86,
     mode: 'snow',
-    particleCount: 115,
-    speedMultiplier: 1.3,
+    particleCount: 120,
+    speedMultiplier: 1.4,
     description: 'Mưa rào tuyết nặng',
   },
   95: {
+    code: 95,
     mode: 'thunderstorm',
-    particleCount: 125,
+    particleCount: 130,
     speedMultiplier: 1.6,
     dropLength: 22,
     description: 'Có dông bão',
   },
   96: {
+    code: 96,
     mode: 'thunderstorm',
-    particleCount: 140,
+    particleCount: 145,
     speedMultiplier: 1.8,
     dropLength: 24,
+    hasHail: true,
+    hailSize: 3,
     description: 'Dông bão có mưa đá nhẹ',
   },
   99: {
+    code: 99,
     mode: 'thunderstorm',
-    particleCount: 155,
+    particleCount: 165,
     speedMultiplier: 2.0,
     dropLength: 26,
+    hasHail: true,
+    hailSize: 5,
     description: 'Dông bão có mưa đá nặng',
   },
 }
