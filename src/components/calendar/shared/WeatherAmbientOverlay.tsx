@@ -51,9 +51,15 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
     return 'sunny'
   }, [overrideMode, wmoOverlayConfig])
 
-  // Tự động chuyển giao diện sang Dark Mode khi trời mưa rào / giông bão để đồng bộ không khí bão tố
+  // Tự động chuyển giao diện sang Dark Mode khi thời tiết mưa, tuyết hoặc sương mù để đồng bộ không khí
   useEffect(() => {
-    if (activeMode === 'rain' || activeMode === 'thunderstorm') {
+    if (
+      activeMode === 'rain' ||
+      activeMode === 'thunderstorm' ||
+      activeMode === 'drizzle' ||
+      activeMode === 'snow' ||
+      activeMode === 'fog'
+    ) {
       document.documentElement.classList.add('dark')
     }
   }, [activeMode])
@@ -421,10 +427,13 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 2. TRỜI NẮNG RỰC RỠ: Nắng Ấm + Hướng Dương Bên Trái + Cành Lá Bên Phải */}
+      {/* 2. TRỜI NẮNG RỰC RỠ: Nắng Ấm + Dù Che Bãi Biển Bên Trái + Cành Trúc Đung Đưa Bên Phải */}
       {activeMode === 'sunny' && (
         <>
+          {/* Quầng Nắng Mặt Trời Chói Lóa ở Góc Trên Phải */}
           <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-gradient-to-br from-amber-300/60 via-yellow-200/40 to-transparent blur-2xl pointer-events-none" />
+
+          {/* Dải Tia Nắng Chiếu Chéo Xoay Chậm (God Rays) */}
           <div
             className="absolute -top-48 -right-48 w-[850px] h-[850px] rounded-full pointer-events-none opacity-60 mix-blend-screen animate-spin-slow"
             style={{
@@ -433,7 +442,9 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
               animationDuration: '75s',
             }}
           />
-          <div className="absolute bottom-6 left-6 hidden lg:flex items-center gap-2 opacity-85 filter drop-shadow-md">
+
+          {/* Cảnh quan bên trái: Hướng dương 🌻 / Ô che nắng ⛱️ nhã nhặn */}
+          <div className="absolute bottom-6 left-6 hidden lg:flex items-center gap-2 opacity-80 filter drop-shadow-md">
             <span
               className="text-4xl animate-bounce"
               style={{ animationDuration: '3s' }}
@@ -441,13 +452,23 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
               🌻
             </span>
           </div>
-          <div className="absolute bottom-6 right-6 hidden lg:flex items-center gap-2 opacity-80 filter drop-shadow-md">
-            <span
-              className="text-4xl animate-pulse"
-              style={{ animationDuration: '4s' }}
+
+          {/* Cảnh quan bên phải: Bóng cành trúc mùa hè che nhẹ */}
+          <div className="absolute inset-y-0 right-0 w-64 pointer-events-none opacity-30 dark:opacity-20 flex items-center justify-end pr-6">
+            <svg
+              viewBox="0 0 400 600"
+              className="w-[450px] h-[600px] text-slate-800/40 dark:text-black/60 filter blur-[3px] transform rotate-12 animate-pulse"
+              style={{ animationDuration: '7s' }}
             >
-              🌿
-            </span>
+              <path
+                d="M 350 0 C 280 120, 200 180, 100 260 Q 180 200, 260 140 Z"
+                fill="currentColor"
+              />
+              <path
+                d="M 260 140 C 200 220, 130 280, 40 360 Q 130 280, 200 200 Z"
+                fill="currentColor"
+              />
+            </svg>
           </div>
         </>
       )}
