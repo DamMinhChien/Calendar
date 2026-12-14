@@ -8,8 +8,17 @@ import {
 } from '../../i18n/react'
 import { useAppStore } from '../../store/useAppStore'
 import { USFlag, VietnamFlag } from './shared/FlagIcon'
+import type { WeatherMode } from './shared/WeatherAmbientOverlay'
 
-export const CalendarHeader: React.FC = () => {
+interface CalendarHeaderProps {
+  demoWeatherMode?: WeatherMode
+  onSelectWeatherMode?: (mode: WeatherMode) => void
+}
+
+export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
+  demoWeatherMode = 'auto',
+  onSelectWeatherMode,
+}) => {
   const { theme, setTheme } = useAppStore()
   const [activeLang, setActiveLang] = useState<Locale>(currentLocale())
   const { t } = useTranslation('common')
@@ -42,6 +51,29 @@ export const CalendarHeader: React.FC = () => {
         <span>Lịch Vạn Niên</span>
       </a>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        {/* DEV MODE ONLY: Weather Demo Selector (Tự động ẩn ở Production) */}
+        {import.meta.env.DEV && onSelectWeatherMode && (
+          <select
+            value={demoWeatherMode}
+            onChange={(e) => onSelectWeatherMode(e.target.value as WeatherMode)}
+            className="vn-iconbtn"
+            style={{
+              fontSize: 12,
+              fontWeight: 600,
+              padding: '0 6px',
+              cursor: 'pointer',
+            }}
+            title="Dev Mode: Chọn nhanh thời tiết để kiểm thử"
+          >
+            <option value="auto">🌤️ Tự động</option>
+            <option value="sunny">☀️ Nắng</option>
+            <option value="rain">🌧️ Mưa</option>
+            <option value="thunderstorm">⚡ Giông sét</option>
+            <option value="snow">❄️ Tuyết</option>
+            <option value="fog">🌫️ Sương mù</option>
+          </select>
+        )}
+
         {/* Nút Toggle đổi Ngôn ngữ Tức thì kèm Cờ 2 nước 🇻🇳 🇺🇸 */}
         <button
           type="button"
