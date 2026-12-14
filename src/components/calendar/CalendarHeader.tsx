@@ -67,7 +67,8 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
           >
             <option value="auto">🌤️ Tự động</option>
             <option value="sunny">☀️ Nắng</option>
-            <option value="rain">🌧️ Mưa</option>
+            <option value="drizzle">🌧️ Mưa phùn</option>
+            <option value="rain">🌧️ Mưa rào</option>
             <option value="thunderstorm">⚡ Giông sét</option>
             <option value="snow">❄️ Tuyết</option>
             <option value="fog">🌫️ Sương mù</option>
