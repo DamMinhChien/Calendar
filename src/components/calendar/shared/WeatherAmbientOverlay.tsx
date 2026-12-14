@@ -51,13 +51,9 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
     return 'sunny'
   }, [overrideMode, wmoOverlayConfig])
 
-  // Tự động chuyển giao diện sang Dark Mode khi trời mưa rào / giông bão / tuyết để đồng bộ bầu trời
+  // Tự động chuyển giao diện sang Dark Mode khi trời mưa rào / giông bão để đồng bộ không khí bão tố
   useEffect(() => {
-    if (
-      activeMode === 'rain' ||
-      activeMode === 'thunderstorm' ||
-      activeMode === 'snow'
-    ) {
+    if (activeMode === 'rain' || activeMode === 'thunderstorm') {
       document.documentElement.classList.add('dark')
     }
   }, [activeMode])
@@ -90,10 +86,20 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
     }
     window.addEventListener('resize', handleResize)
 
-    const count = wmoOverlayConfig?.particleCount ?? 45
+    // Đọc tham số hạt theo 28 mã WMO chính xác
+    const count =
+      wmoOverlayConfig?.particleCount ??
+      (activeMode === 'thunderstorm'
+        ? 130
+        : activeMode === 'rain'
+          ? 95
+          : activeMode === 'snow'
+            ? 85
+            : 45)
     const speedMult = wmoOverlayConfig?.speedMultiplier ?? 1.0
     const customDropLen = wmoOverlayConfig?.dropLength
 
+    // Khởi tạo hệ thống hạt vật lý phân biệt rõ rệt từng trạng thái thời tiết
     let raindrops: {
       x: number
       y: number
@@ -138,6 +144,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
       radius: number
     }[] = []
 
+    // --- CẤU HÌNH HẠT THEO 28 MÃ WMO ---
     if (wmoOverlayConfig?.hasHail) {
       hailstones = Array.from({ length: 28 }, () => ({
         x: Math.random() * width,
@@ -149,6 +156,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
     }
 
     if (activeMode === 'drizzle') {
+      // Mưa phùn: Hạt nhỏ mịn, rơi chậm, mật độ mờ nhẹ lơ lửng
       raindrops = Array.from({ length: count }, () => ({
         x: Math.random() * (width + 100) - 50,
         y: Math.random() * height,
@@ -159,6 +167,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         thickness: 1.1,
       }))
     } else if (activeMode === 'rain' || activeMode === 'thunderstorm') {
+      // Mưa rào: Hạt dài xiên, rơi rất nhanh, mật độ dày đặc & nảy bắn tóe mạnh
       raindrops = Array.from({ length: count }, () => ({
         x: Math.random() * (width + 250) - 100,
         y: Math.random() * height,
@@ -193,9 +202,11 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
     const render = () => {
       ctx.clearRect(0, 0, width, height)
 
+      // Lấy vị trí BoundingBox thực tế của Khối Lịch Để Bàn (.vn-card)
       const cardEl = document.querySelector('.vn-card')
       const cardRect = cardEl ? cardEl.getBoundingClientRect() : null
 
+      // --- 1. RENDER MƯA PHÙN & MƯA RÀO ---
       if (
         activeMode === 'drizzle' ||
         activeMode === 'rain' ||
@@ -217,6 +228,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
           p.x += p.vx
           p.y += p.vy
 
+          // Mưa rào / giông bão mới bắn tóe nước mạnh khi chạm mép lịch
           if (
             (activeMode === 'rain' || activeMode === 'thunderstorm') &&
             cardRect &&
@@ -244,11 +256,12 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
           }
         }
 
+        // Render Hạt Nước Bắn Tóe (Splashes)
         for (let i = splashes.length - 1; i >= 0; i--) {
           const s = splashes[i]
           s.x += s.vx
           s.y += s.vy
-          s.vy += 0.38
+          s.vy += 0.38 // Trọng lực nảy nước
           s.life++
 
           const alpha = (1 - s.life / s.maxLife) * 0.9
@@ -263,6 +276,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         }
       }
 
+      // --- 2. RENDER MƯA ĐÁ NẢY TÓE (HAIL - Mã WMO 96 & 99) ---
       if (wmoOverlayConfig?.hasHail) {
         ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
         ctx.strokeStyle = 'rgba(186, 230, 253, 0.8)'
@@ -284,6 +298,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
             h.x >= cardRect.left &&
             h.x <= cardRect.right
           ) {
+            // Nảy bắn hạt mưa đá
             h.vy = -h.vy * 0.35
             h.vx = (Math.random() - 0.5) * 6
           } else if (h.y > height) {
@@ -294,6 +309,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         }
       }
 
+      // --- 3. RENDER TUYẾT RƠI (SNOW) ---
       if (activeMode === 'snow') {
         for (const s of snowflakes) {
           s.sway += s.swaySpeed
@@ -312,6 +328,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         }
       }
 
+      // --- 4. RENDER HẠT BỤI NẮNG VÀNG LƠ LỬNG (SUN DUST) ---
       if (activeMode === 'sunny' || activeMode === 'cloudy') {
         for (const d of sunDusts) {
           d.x += d.vx
@@ -340,6 +357,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
     }
   }, [activeMode, wmoOverlayConfig])
 
+  // Tạo nhánh tia sét ngẫu nhiên sinh động khi mode = "thunderstorm"
   useEffect(() => {
     if (activeMode !== 'thunderstorm') {
       setLightningFlash(false)
@@ -371,20 +389,22 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
     return () => clearInterval(interval)
   }, [activeMode])
 
-  const snowBankHeight = Math.round(3 + accumulationProgress * 22)
-  const rainPuddleHeight = Math.round(2 + accumulationProgress * 16)
+  // Chiều cao đọng tuyết / đọng nước nảy dần theo thời gian (Vật lý)
+  const snowBankHeight = Math.round(3 + accumulationProgress * 22) // Tích tụ từ 3px -> 25px
+  const rainPuddleHeight = Math.round(2 + accumulationProgress * 16) // Tích tụ từ 2px -> 18px
 
   return (
     <div
       className="fixed inset-0 pointer-events-none z-40 overflow-hidden select-none"
       aria-hidden="true"
     >
+      {/* Canvas Hạt Vật lý 60fps toàn màn hình */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full pointer-events-none"
       />
 
-      {/* 1. GIÔNG SÉT & MƯA ĐÁ */}
+      {/* 1. GIÔNG SÉT: Chớp Sét Toàn Màn Hình & Tia Sét SVG */}
       {lightningFlash && (
         <>
           <div className="absolute inset-0 bg-sky-100/40 dark:bg-sky-200/45 backdrop-brightness-150 transition-opacity duration-75" />
@@ -401,7 +421,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 2. TRỜI NẮNG (SUNNY) */}
+      {/* 2. TRỜI NẮNG RỰC RỠ: Nắng Ấm + Hướng Dương Bên Trái + Cành Lá Bên Phải */}
       {activeMode === 'sunny' && (
         <>
           <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-gradient-to-br from-amber-300/60 via-yellow-200/40 to-transparent blur-2xl pointer-events-none" />
@@ -413,7 +433,6 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
               animationDuration: '75s',
             }}
           />
-          {/* Cảnh quan 2 bên: Hướng dương bên trái, cành lá bên phải */}
           <div className="absolute bottom-6 left-6 hidden lg:flex items-center gap-2 opacity-85 filter drop-shadow-md">
             <span
               className="text-4xl animate-bounce"
@@ -433,12 +452,18 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 2.1 TRỜI MÂY (CLOUDY) */}
+      {/* 2.1 TRỜI MÂY (CLOUDY): Đám Mây Đồ Họa Trôi Bồng Bềnh Sinh Động */}
       {activeMode === 'cloudy' && (
         <>
+          {/* Đám mây 1 trôi bồng bềnh */}
           <div
-            className="absolute top-0 left-0 right-0 h-44 bg-gradient-to-b from-slate-500/25 via-slate-400/10 to-transparent pointer-events-none animate-pulse"
-            style={{ animationDuration: '5s' }}
+            className="absolute top-4 left-0 w-72 h-20 bg-white/40 dark:bg-slate-300/20 rounded-full blur-xl pointer-events-none animate-pulse"
+            style={{ animationDuration: '7s' }}
+          />
+          {/* Đám mây 2 trôi bồng bềnh */}
+          <div
+            className="absolute top-10 right-0 w-80 h-24 bg-white/35 dark:bg-slate-300/15 rounded-full blur-2xl pointer-events-none animate-pulse"
+            style={{ animationDuration: '10s' }}
           />
           <div className="absolute bottom-6 left-6 hidden lg:flex items-center gap-2 opacity-80 filter drop-shadow-md">
             <span className="text-4xl">🌥️</span>
@@ -449,9 +474,10 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 3. TRỜI TUYẾT (SNOW) */}
+      {/* 3. TRỜI TUYẾT: ĐỌNG LỚP TUYẾT TÍCH TỤ DÀY DẦN Ở ĐÁY MÀN HÌNH + NGƯỜI TUYẾT ⛄ BÊN TRÁI & CÂY THÔNG 🎄 BÊN PHẢI */}
       {activeMode === 'snow' && (
         <>
+          {/* Lớp Tuyết Đọng Dày Dần theo thời gian ở Đáy Màn Hình (Accumulated Snow Drift Bank) */}
           <div
             className="absolute bottom-0 left-0 right-0 pointer-events-none z-50 filter drop-shadow-[0_-3px_8px_rgba(255,255,255,0.85)] transition-all duration-300"
             style={{
@@ -469,7 +495,8 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
               opacity: 0.5 + accumulationProgress * 0.48,
             }}
           />
-          {/* Cảnh quan 2 bên: Người tuyết bên trái, cây thông bên phải */}
+
+          {/* Cảnh quan bên trái: Chú Người Tuyết ⛄ Đứng Đón Tuyết Rơi */}
           <div className="absolute bottom-7 left-8 hidden lg:flex flex-col items-center opacity-95 filter drop-shadow-lg z-50">
             <span
               className="text-5xl transform -rotate-6 animate-pulse"
@@ -478,6 +505,8 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
               ⛄
             </span>
           </div>
+
+          {/* Cảnh quan bên phải: Cây Thông Mùa Đông 🎄 Phủ Tuyết */}
           <div className="absolute bottom-7 right-8 hidden lg:flex flex-col items-center opacity-95 filter drop-shadow-lg z-50">
             <span
               className="text-5xl transform rotate-3 animate-pulse"
@@ -489,11 +518,12 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 4. MƯA / GIÔNG BÃO / MƯA PHÙN (RAIN / THUNDERSTORM / DRIZZLE) */}
+      {/* 4. TRỜI MƯA / GIÔNG: NƯỚC MƯA ĐỌNG TÍCH TỤ DÀY DẦN ĐÁY MÀN HÌNH + Ô CHE MƯA ☂️ BÊN TRÁI & CHÚ ẾCH CON 🐸 */}
       {(activeMode === 'rain' ||
         activeMode === 'thunderstorm' ||
         activeMode === 'drizzle') && (
         <>
+          {/* Vũng Nước Mưa Đọng Dày Dần ở Đáy Màn Hình (Accumulated Rainwater Puddle) */}
           <div
             className="absolute bottom-0 left-0 right-0 border-t border-sky-300/40 backdrop-blur-[1px] pointer-events-none z-50 transition-all duration-300"
             style={{
@@ -502,7 +532,8 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
               opacity: 0.4 + accumulationProgress * 0.55,
             }}
           />
-          {/* Cảnh quan 2 bên: Ô che mưa bên trái, ếch con hoặc lá sen bên phải */}
+
+          {/* Cảnh quan bên trái: Ô che mưa ☂️ & Chú ếch 🐸 */}
           <div className="absolute bottom-6 left-8 hidden lg:flex items-center gap-2 opacity-90 filter drop-shadow-md z-50">
             <span className="text-4xl transform -rotate-12">☂️</span>
             <span
@@ -512,17 +543,27 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
               🐸
             </span>
           </div>
-          <div className="absolute bottom-6 right-8 hidden lg:flex items-center gap-2 opacity-85 filter drop-shadow-md z-50">
-            <span className="text-3xl">🌿</span>
-          </div>
+
+          {/* Mảng mây đen phủ đỉnh */}
           <div className="absolute top-0 left-0 right-0 h-52 bg-gradient-to-b from-slate-900/45 via-slate-800/25 to-transparent pointer-events-none" />
+
+          {/* Giọt nước đọng trên mặt lịch */}
+          <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute top-[28%] left-[22%] w-3.5 h-3.5 rounded-full bg-gradient-to-br from-white/80 to-transparent border border-white/70 shadow-[inset_0_1px_3px_rgba(255,255,255,0.95),0_3px_6px_rgba(0,0,0,0.2)] backdrop-blur-[1px] opacity-90" />
+            <div className="absolute top-[32%] left-[23.5%] w-2.5 h-2.5 rounded-full bg-gradient-to-br from-white/80 to-transparent border border-white/70 shadow-[inset_0_1px_2px_rgba(255,255,255,0.95),0_2px_4px_rgba(0,0,0,0.2)] backdrop-blur-[1px] opacity-85" />
+            <div className="absolute top-[65%] left-[58%] w-4 h-4 rounded-full bg-gradient-to-br from-white/80 to-transparent border border-white/70 shadow-[inset_0_1px_3px_rgba(255,255,255,0.95),0_3px_6px_rgba(0,0,0,0.2)] backdrop-blur-[1px] opacity-90" />
+            <div className="absolute bottom-[10%] left-[18%] w-56 h-36 bg-sky-900/10 dark:bg-sky-400/10 rounded-full blur-2xl" />
+          </div>
         </>
       )}
 
-      {/* 5. SƯƠNG MÙ (FOG) */}
+      {/* 5. SƯƠNG MÙ NHẸ NHÀNG (FOG / MIST): Tinh khôi, mờ ảo viền ngoài, 100% rõ nét chữ ở trung tâm */}
       {activeMode === 'fog' && (
         <>
-          <div className="absolute inset-0 bg-slate-300/20 dark:bg-slate-700/25 backdrop-blur-[1.5px] pointer-events-none" />
+          {/* Lớp sương phủ mờ nhẹ nhàng ở viền ngoài, bảo đảm chữ ở trung tâm luôn rõ nét 100% */}
+          <div className="absolute top-0 left-0 right-0 h-28 bg-gradient-to-b from-slate-200/30 via-white/15 to-transparent dark:from-slate-800/30 dark:via-slate-700/15 dark:to-transparent pointer-events-none opacity-50 blur-md" />
+          <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-200/25 via-white/10 to-transparent dark:from-slate-800/30 dark:via-slate-700/15 dark:to-transparent pointer-events-none opacity-40 blur-md" />
+
           <div className="absolute bottom-6 left-6 hidden lg:flex items-center gap-2 opacity-70 filter drop-shadow-md">
             <span className="text-4xl">🏮</span>
           </div>

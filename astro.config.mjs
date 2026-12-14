@@ -11,7 +11,11 @@ export default defineConfig({
   // Xuất HTML tĩnh (SSG) - mỗi công cụ là một file .html riêng
   output: 'static',
   // /base64 -> base64.html (Vercel `cleanUrls` phục vụ đúng /base64)
-  build: { format: 'file' },
+  build: {
+    format: 'file',
+    minify: 'esbuild',
+    sourcemap: false,
+  },
   trailingSlash: 'never',
   integrations: [
     react(),
@@ -23,6 +27,10 @@ export default defineConfig({
   vite: {
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    },
+    esbuild: {
+      // Tự động loại bỏ toàn bộ console.log và debugger khi build production
+      drop: ['console', 'debugger'],
     },
   },
 })
