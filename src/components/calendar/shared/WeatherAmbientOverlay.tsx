@@ -372,11 +372,20 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 3. TRỜI TUYẾT: ĐỌNG LỚP TUYẾT TRẮNG TRÊN GÁY LỊCH + NGƯỜI TUYẾT ⛄ BÊN TRÁI & CÂY THÔNG 🎄 BÊN PHẢI */}
+      {/* 3. TRỜI TUYẾT: ĐỌNG LỚP TUYẾT DÀY Ở ĐÁY MÀN HÌNH + NGƯỜI TUYẾT ⛄ BÊN TRÁI & CÂY THÔNG 🎄 BÊN PHẢI */}
       {activeMode === 'snow' && (
         <>
+          {/* Lớp Tuyết Đọng Dày ở Đáy Màn Hình (Snow Accumulation Drift Bank) */}
+          <div
+            className="absolute bottom-0 left-0 right-0 h-6 bg-gradient-to-t from-white via-white/95 to-transparent pointer-events-none z-50 filter drop-shadow-[0_-3px_8px_rgba(255,255,255,0.85)]"
+            style={{
+              clipPath: 'ellipse(55% 85% at 50% 100%)',
+            }}
+          />
+          <div className="absolute bottom-0 left-0 right-0 h-3 bg-white pointer-events-none z-50 opacity-95" />
+
           {/* Cảnh quan bên trái: Chú Người Tuyết ⛄ Đứng Đón Tuyết Rơi */}
-          <div className="absolute bottom-8 left-8 hidden lg:flex flex-col items-center opacity-90 filter drop-shadow-lg">
+          <div className="absolute bottom-7 left-8 hidden lg:flex flex-col items-center opacity-95 filter drop-shadow-lg z-50">
             <span
               className="text-5xl transform -rotate-6 animate-pulse"
               style={{ animationDuration: '4s' }}
@@ -386,7 +395,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
           </div>
 
           {/* Cảnh quan bên phải: Cây Thông Mùa Đông 🎄 Phủ Tuyết */}
-          <div className="absolute bottom-8 right-8 hidden lg:flex flex-col items-center opacity-90 filter drop-shadow-lg">
+          <div className="absolute bottom-7 right-8 hidden lg:flex flex-col items-center opacity-95 filter drop-shadow-lg z-50">
             <span
               className="text-5xl transform rotate-3 animate-pulse"
               style={{ animationDuration: '5s' }}
@@ -397,13 +406,16 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
         </>
       )}
 
-      {/* 4. TRỜI MƯA / GIÔNG: Ô CHE MƯA ☂️ BÊN TRÁI & CHÚ ẾCH CON 🐸 */}
+      {/* 4. TRỜI MƯA / GIÔNG: NƯỚC MƯA ĐỌNG ĐÁY MÀN HÌNH + Ô CHE MƯA ☂️ BÊN TRÁI & CHÚ ẾCH CON 🐸 */}
       {(activeMode === 'rain' ||
         activeMode === 'thunderstorm' ||
         activeMode === 'drizzle') && (
         <>
+          {/* Vũng Nước Mưa Đọng ở Đáy Màn Hình (Rainwater Puddle Reflection) */}
+          <div className="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-sky-400/30 via-sky-300/15 to-transparent border-t border-sky-300/40 backdrop-blur-[1px] pointer-events-none z-50" />
+
           {/* Cảnh quan bên trái: Ô che mưa ☂️ & Chú ếch 🐸 */}
-          <div className="absolute bottom-8 left-8 hidden lg:flex items-center gap-2 opacity-85 filter drop-shadow-md">
+          <div className="absolute bottom-6 left-8 hidden lg:flex items-center gap-2 opacity-90 filter drop-shadow-md z-50">
             <span className="text-4xl transform -rotate-12">☂️</span>
             <span
               className="text-2xl animate-bounce"
