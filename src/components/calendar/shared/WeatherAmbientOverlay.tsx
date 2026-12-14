@@ -1,5 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { type DayWeatherData } from '../../../lib/weather/openMeteo'
+import {
+  WMO_CODE_OVERLAY_MAP,
+  type DayWeatherData,
+  type WmoOverlayConfig,
+} from '../../../lib/weather/openMeteo'
 
 export type WeatherMode =
   | 'auto'
@@ -24,19 +28,18 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
   const [lightningPath, setLightningPath] = useState<string>('')
   const [accumulationProgress, setAccumulationProgress] = useState<number>(0.1)
 
-  // Xác định mode thời tiết thực tế
+  // Lấy cấu hình WMO Code Overlay trực tiếp từ 28 mã WMO chuẩn
+  const wmoOverlayConfig = React.useMemo<WmoOverlayConfig | null>(() => {
+    if (!weather) return null
+    return WMO_CODE_OVERLAY_MAP[weather.weatherCode] || null
+  }, [weather])
+
+  // Xác định mode thời tiết thực tế dựa trên 28 mã WMO hoặc overrideMode demo
   const activeMode = React.useMemo<WeatherMode>(() => {
     if (overrideMode !== 'auto') return overrideMode
-    if (!weather) return 'sunny'
-
-    const code = weather.weatherCode
-    if (code === 95 || code === 96 || code === 99) return 'thunderstorm'
-    if (code >= 51 && code <= 57) return 'drizzle' // Mưa phun / Mưa phùn nhẹ
-    if (code >= 61 && code <= 82) return 'rain' // Mưa rào / Mưa to
-    if (code >= 71 && code <= 86) return 'snow'
-    if (code === 45 || code === 48) return 'fog'
+    if (wmoOverlayConfig) return wmoOverlayConfig.mode
     return 'sunny'
-  }, [weather, overrideMode])
+  }, [weather, overrideMode, wmoOverlayConfig])
 
   // Tăng dần mức độ đọng tuyết / đọng nước ở đáy màn hình theo thời gian (Vật lý đọng dần)
   useEffect(() => {
@@ -65,6 +68,19 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
       height = canvas.height = window.innerHeight
     }
     window.addEventListener('resize', handleResize)
+
+    // Đọc tham số hạt theo 28 mã WMO chính xác
+    const count =
+      wmoOverlayConfig?.particleCount ??
+      (activeMode === 'thunderstorm'
+        ? 130
+        : activeMode === 'rain'
+          ? 95
+          : activeMode === 'snow'
+            ? 85
+            : 45)
+    const speedMult = wmoOverlayConfig?.speedMultiplier ?? 1.0
+    const customDropLen = wmoOverlayConfig?.dropLength
 
     // Khởi tạo hệ thống hạt vật lý phân biệt rõ rệt từng trạng thái thời tiết
     let raindrops: {
@@ -104,49 +120,46 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
       pulse: number
     }[] = []
 
-    // --- CẤU HÌNH HẠT PHÂN BIỆT RÕ MƯA PHÙN vs MƯA RÀO ---
+    // --- CẤU HÌNH HẠT THEO 28 MÃ WMO ---
     if (activeMode === 'drizzle') {
       // Mưa phùn: Hạt nhỏ mịn, rơi chậm, mật độ mờ nhẹ lơ lửng
-      raindrops = Array.from({ length: 70 }, () => ({
+      raindrops = Array.from({ length: count }, () => ({
         x: Math.random() * (width + 100) - 50,
         y: Math.random() * height,
-        vx: -0.4 - Math.random() * 0.5,
-        vy: 3.5 + Math.random() * 2.5,
-        len: 4 + Math.random() * 4,
+        vx: (-0.4 - Math.random() * 0.5) * speedMult,
+        vy: (3.5 + Math.random() * 2.5) * speedMult,
+        len: customDropLen ?? 4 + Math.random() * 4,
         alpha: 0.45 + Math.random() * 0.35,
         thickness: 1.1,
       }))
     } else if (activeMode === 'rain' || activeMode === 'thunderstorm') {
       // Mưa rào: Hạt dài xiên, rơi rất nhanh, mật độ dày đặc & nảy bắn tóe mạnh
-      raindrops = Array.from(
-        { length: activeMode === 'thunderstorm' ? 130 : 95 },
-        () => ({
-          x: Math.random() * (width + 250) - 100,
-          y: Math.random() * height,
-          vx: -2.5 - Math.random() * 3,
-          vy: 16 + Math.random() * 10,
-          len: 16 + Math.random() * 14,
-          alpha: 0.5 + Math.random() * 0.45,
-          thickness: 2.0,
-        }),
-      )
+      raindrops = Array.from({ length: count }, () => ({
+        x: Math.random() * (width + 250) - 100,
+        y: Math.random() * height,
+        vx: (-2.5 - Math.random() * 3) * speedMult,
+        vy: (16 + Math.random() * 10) * speedMult,
+        len: customDropLen ?? 16 + Math.random() * 14,
+        alpha: 0.5 + Math.random() * 0.45,
+        thickness: 2.0,
+      }))
     } else if (activeMode === 'snow') {
-      snowflakes = Array.from({ length: 85 }, () => ({
+      snowflakes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
         radius: 1.8 + Math.random() * 4.5,
-        vy: 0.8 + Math.random() * 1.8,
+        vy: (0.8 + Math.random() * 1.8) * speedMult,
         sway: Math.random() * Math.PI * 2,
         swaySpeed: 0.015 + Math.random() * 0.03,
         alpha: 0.65 + Math.random() * 0.35,
       }))
     } else if (activeMode === 'sunny') {
-      sunDusts = Array.from({ length: 45 }, () => ({
+      sunDusts = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
         r: 1.8 + Math.random() * 3.2,
-        vx: (Math.random() - 0.5) * 0.6,
-        vy: (Math.random() - 0.5) * 0.6,
+        vx: (Math.random() - 0.5) * 0.6 * speedMult,
+        vy: (Math.random() - 0.5) * 0.6 * speedMult,
         alpha: 0.3 + Math.random() * 0.6,
         pulse: Math.random() * Math.PI,
       }))
@@ -275,7 +288,7 @@ export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
       window.removeEventListener('resize', handleResize)
       cancelAnimationFrame(animationFrameId)
     }
-  }, [activeMode])
+  }, [activeMode, wmoOverlayConfig])
 
   // Tạo nhánh tia sét ngẫu nhiên sinh động khi mode = "thunderstorm"
   useEffect(() => {
