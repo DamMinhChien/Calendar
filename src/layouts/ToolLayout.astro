@@ -1,0 +1,71 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import { getToolCategories } from "../config/tools";
+import { getT } from "../i18n/server";
+import { localeFromPath, localePath, localeTags } from "../i18n/config";
+
+interface Props {
+  /** id công cụ trong src/config/tools.ts, cũng là đường dẫn trang */
+  id: string;
+}
+
+const { id } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const t = getT(locale, "common");
+const toolCategories = getToolCategories(getT(locale, "tools"));
+const tool = toolCategories.flatMap((c) => c.tools).find((x) => x.id === id);
+if (!tool) throw new Error(`Không tìm thấy công cụ "${id}" trong src/config/tools.ts`);
+
+const category = toolCategories.find((c) => c.tools.some((x) => x.id === id))!;
+const related = category.tools.filter((x) => x.id !== id && !x.disabled).slice(0, 6);
+const url = new URL(localePath(locale, `/${id}`), Astro.site).href;
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: tool.name,
+    description: tool.description,
+    url,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Any",
+    inLanguage: localeTags[locale].bcp47,
+    offers: { "@type": "Offer", price: "0", priceCurrency: t("toolPage.price") },
+    author: { "@type": "Person", name: t("site.author") },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: t("nav.home"), item: new URL(localePath(locale, "/"), Astro.site).href },
+      { "@type": "ListItem", position: 2, name: category.name },
+      { "@type": "ListItem", position: 3, name: tool.name, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.description} keywords={tool.keywords} jsonLd={jsonLd}>
+  <!-- Công cụ tương tác (React island, chỉ chạy trên trình duyệt) -->
+  <slot />
+
+  <!-- Nội dung tĩnh cho công cụ tìm kiếm/trình đọc màn hình: ẩn khỏi giao diện vì công cụ đã có tiêu đề riêng -->
+  <section class="sr-only">
+    <h1>{tool.name}</h1>
+    <p>{tool.description}</p>
+    <p>{t("toolPage.freeNote")}</p>
+    {
+      related.length > 0 && (
+        <nav aria-label={t("toolPage.related")}>
+          <ul>
+            {related.map((r) => (
+              <li>
+                <a href={localePath(locale, `/${r.id}`)}>{r.name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </section>
+</BaseLayout>
