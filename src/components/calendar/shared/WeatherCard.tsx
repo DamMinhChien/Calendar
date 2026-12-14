@@ -1,4 +1,5 @@
 import React from 'react'
+import { ArrowsClockwise } from '@phosphor-icons/react'
 import {
   getUvIndexInfo,
   VIETNAM_LOCATIONS,
@@ -13,6 +14,7 @@ interface WeatherCardProps {
   locationName: string
   onSelectLocation: (loc: LocationInfo) => void
   onDetectGps: () => void
+  onRefresh?: () => void
   className?: string
 }
 
@@ -23,6 +25,7 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
   locationName,
   onSelectLocation,
   onDetectGps,
+  onRefresh,
   className = '',
 }) => {
   const uvInfo =
@@ -34,7 +37,7 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
     <div
       className={`rounded-2xl border border-border/80 bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-cyan-500/10 p-4 relative overflow-hidden ${className}`}
     >
-      {/* Header Toolbar: Single Line Label + Location Select */}
+      {/* Header Toolbar: Single Line Label + Location Select + GPS + Refresh */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
           <span className="material-symbols-outlined text-[18px]">cloud</span>
@@ -60,6 +63,7 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
           </select>
 
           <button
+            type="button"
             onClick={onDetectGps}
             title="Định vị GPS tự động"
             className="p-1 rounded-lg bg-background hover:bg-muted text-foreground border border-border transition-colors flex items-center justify-center"
@@ -68,15 +72,31 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
               my_location
             </span>
           </button>
+
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={loading}
+              title="Làm mới dữ liệu thời tiết"
+              className="p-1 rounded-lg bg-background hover:bg-muted text-foreground border border-border transition-colors flex items-center justify-center disabled:opacity-50"
+            >
+              <ArrowsClockwise
+                className={`h-4 w-4 ${loading ? 'animate-spin text-emerald-600' : ''}`}
+                weight="bold"
+              />
+            </button>
+          )}
         </div>
       </div>
 
       {/* Body Content */}
       {loading ? (
         <div className="py-8 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-          <span className="material-symbols-outlined animate-spin text-[32px] text-emerald-600">
-            sync
-          </span>
+          <ArrowsClockwise
+            className="animate-spin text-[32px] text-emerald-600 h-8 w-8"
+            weight="bold"
+          />
           <span className="text-xs font-semibold">
             Đang cập nhật thời tiết...
           </span>

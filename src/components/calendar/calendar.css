@@ -454,18 +454,18 @@
 }
 
 .vn-ev.commemorative {
-  color: #0369a1;
-  background: #e0f2fe;
-  border: 1px solid #bae6fd;
-  font-weight: 500;
+  color: #1f7a4d;
+  background: #ddf0e3;
+  border: 1px solid #b9d3c2;
+  font-weight: 600;
   padding: 1px 5px;
   border-radius: 4px;
 }
 
 .dark .vn-ev.commemorative {
-  background: #0c4a6e;
-  color: #7dd3fc;
-  border-color: #0369a1;
+  background: #1f3a2a;
+  color: #8fd5ac;
+  border-color: #3b5a47;
 }
 
 .vn-legend {

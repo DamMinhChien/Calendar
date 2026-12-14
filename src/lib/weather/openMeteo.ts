@@ -1,3 +1,5 @@
+import { format, addDays, startOfDay, isBefore, isAfter } from 'date-fns'
+
 export interface LocationInfo {
   name: string
   lat: number
@@ -373,38 +375,30 @@ export interface DayWeatherData {
 const weatherCache = new Map<string, DayWeatherData>()
 
 function formatDateToIso(date: Date): string {
-  const yyyy = date.getFullYear()
-  const mm = String(date.getMonth() + 1).padStart(2, '0')
-  const dd = String(date.getDate()).padStart(2, '0')
-  return `${yyyy}-${mm}-${dd}`
+  return format(date, 'yyyy-MM-dd')
 }
 
-/** Tải dữ liệu thời tiết cho một ngày cụ thể từ Open-Meteo (Archive hoặc Forecast) */
+/** Tải dữ liệu thời tiết cho một ngày cụ thể từ Open-Meteo sử dụng date-fns */
 export async function fetchWeatherForDate(
   lat: number,
   lon: number,
   date: Date,
   isEn: boolean = false,
+  bypassCache: boolean = false,
 ): Promise<DayWeatherData | null> {
   const dateStr = formatDateToIso(date)
   const cacheKey = `${lat.toFixed(2)}_${lon.toFixed(2)}_${dateStr}_${isEn ? 'en' : 'vi'}`
 
-  if (weatherCache.has(cacheKey)) {
+  if (!bypassCache && weatherCache.has(cacheKey)) {
     return weatherCache.get(cacheKey)!
   }
 
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-
-  const targetDate = new Date(date)
-  targetDate.setHours(0, 0, 0, 0)
-
-  const maxForecastDate = new Date(today)
-  maxForecastDate.setDate(today.getDate() + 16)
-
+  const today = startOfDay(new Date())
+  const targetDate = startOfDay(date)
+  const maxForecastDate = addDays(today, 16)
   const minHistoricalDate = new Date(1940, 0, 1)
 
-  if (targetDate > maxForecastDate) {
+  if (isAfter(targetDate, maxForecastDate)) {
     return {
       date: dateStr,
       weatherCode: 0,
@@ -420,7 +414,7 @@ export async function fetchWeatherForDate(
     }
   }
 
-  if (targetDate < minHistoricalDate) {
+  if (isBefore(targetDate, minHistoricalDate)) {
     return {
       date: dateStr,
       weatherCode: 0,
@@ -436,7 +430,7 @@ export async function fetchWeatherForDate(
     }
   }
 
-  const isHistorical = targetDate < today
+  const isHistorical = isBefore(targetDate, today)
 
   try {
     let url: string

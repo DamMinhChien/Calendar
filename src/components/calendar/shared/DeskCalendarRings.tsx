@@ -6,78 +6,78 @@ interface DeskCalendarRingsProps {
 }
 
 export const DeskCalendarRings: React.FC<DeskCalendarRingsProps> = ({
-  ringCount = 9,
+  ringCount = 10,
   className = '',
 }) => {
   return (
     <div
-      className={`relative w-full h-10 flex items-center justify-between px-7 -mb-5 z-30 pointer-events-none select-none ${className}`}
+      className={`relative w-full h-6 flex items-center justify-between px-8 -mb-3 z-30 pointer-events-none select-none ${className}`}
       aria-hidden="true"
     >
       {Array.from({ length: ringCount }).map((_, i) => (
         <div key={i} className="relative flex items-center justify-center">
-          {/* Lỗ đục giấy đôi tối màu (#0f3d26) */}
-          <div className="flex items-center gap-1.5">
-            <div className="w-2.5 h-3.5 rounded-full bg-[#0f3d26] dark:bg-[#081e13] shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.8)] border border-black/30" />
-            <div className="w-2.5 h-3.5 rounded-full bg-[#0f3d26] dark:bg-[#081e13] shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.8)] border border-black/30" />
+          {/* Lỗ đục giấy đôi mỏng mờ (#0f3d26) */}
+          <div className="flex items-center gap-1">
+            <div className="w-2 h-2.5 rounded-full bg-[#0d2e1c] dark:bg-[#07190f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)] border border-black/20" />
+            <div className="w-2 h-2.5 rounded-full bg-[#0d2e1c] dark:bg-[#07190f] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)] border border-black/20" />
           </div>
 
-          {/* Lò xo kép kim loại đôi (Twin-wire metal loops) có ánh kim và đổ bóng */}
-          <div className="absolute -top-2.5 flex items-center gap-1.5">
+          {/* Lò xo kép thanh mảnh màu bạc nhạt thanh thoát (#D1D5DB / #9CA3AF) */}
+          <div className="absolute -top-1.5 flex items-center gap-1">
             <svg
-              width="10"
-              height="26"
-              viewBox="0 0 10 26"
+              width="8"
+              height="18"
+              viewBox="0 0 8 18"
               fill="none"
-              className="drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)]"
+              className="drop-shadow-[0_2px_3px_rgba(0,0,0,0.22)]"
             >
               <path
-                d="M 2 2 C 9 2, 9 24, 4 24 C 0 24, 1 2, 5 2"
-                stroke="url(#twinWireGrad)"
-                strokeWidth="2.4"
+                d="M 1.5 1.5 C 7 1.5, 7 16.5, 3 16.5 C 0.5 16.5, 1 1.5, 4 1.5"
+                stroke="url(#silverGrad)"
+                strokeWidth="1.8"
                 strokeLinecap="round"
               />
               <defs>
                 <linearGradient
-                  id="twinWireGrad"
+                  id="silverGrad"
                   x1="0%"
                   y1="0%"
                   x2="100%"
                   y2="100%"
                 >
                   <stop offset="0%" stopColor="#ffffff" />
-                  <stop offset="30%" stopColor="#e2e8f0" />
-                  <stop offset="65%" stopColor="#94a3b8" />
-                  <stop offset="100%" stopColor="#334155" />
+                  <stop offset="35%" stopColor="#e5e7eb" />
+                  <stop offset="70%" stopColor="#9ca3af" />
+                  <stop offset="100%" stopColor="#4b5563" />
                 </linearGradient>
               </defs>
             </svg>
 
             <svg
-              width="10"
-              height="26"
-              viewBox="0 0 10 26"
+              width="8"
+              height="18"
+              viewBox="0 0 8 18"
               fill="none"
-              className="drop-shadow-[0_3px_4px_rgba(0,0,0,0.35)]"
+              className="drop-shadow-[0_2px_3px_rgba(0,0,0,0.22)]"
             >
               <path
-                d="M 2 2 C 9 2, 9 24, 4 24 C 0 24, 1 2, 5 2"
-                stroke="url(#twinWireGrad2)"
-                strokeWidth="2.4"
+                d="M 1.5 1.5 C 7 1.5, 7 16.5, 3 16.5 C 0.5 16.5, 1 1.5, 4 1.5"
+                stroke="url(#silverGrad2)"
+                strokeWidth="1.8"
                 strokeLinecap="round"
               />
               <defs>
                 <linearGradient
-                  id="twinWireGrad2"
+                  id="silverGrad2"
                   x1="0%"
                   y1="0%"
                   x2="100%"
                   y2="100%"
                 >
                   <stop offset="0%" stopColor="#ffffff" />
-                  <stop offset="30%" stopColor="#e2e8f0" />
-                  <stop offset="65%" stopColor="#94a3b8" />
-                  <stop offset="100%" stopColor="#334155" />
+                  <stop offset="35%" stopColor="#e5e7eb" />
+                  <stop offset="70%" stopColor="#9ca3af" />
+                  <stop offset="100%" stopColor="#4b5563" />
                 </linearGradient>
               </defs>
             </svg>

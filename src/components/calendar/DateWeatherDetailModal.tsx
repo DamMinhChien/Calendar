@@ -107,6 +107,26 @@ export const DateWeatherDetailModal: React.FC<DateWeatherDetailModalProps> = ({
     )
   }
 
+  const handleRefreshWeather = () => {
+    if (!date) return
+    setLoadingWeather(true)
+    fetchWeatherForDate(
+      selectedLocation.lat,
+      selectedLocation.lon,
+      date,
+      isEn,
+      true,
+    )
+      .then((data) => {
+        setWeather(data)
+        setLoadingWeather(false)
+      })
+      .catch(() => {
+        setWeather(null)
+        setLoadingWeather(false)
+      })
+  }
+
   if (!date || !info) return null
 
   const dayOfWeekName = VIETNAMESE_DAYS[info.dayOfWeek]
@@ -150,6 +170,7 @@ export const DateWeatherDetailModal: React.FC<DateWeatherDetailModalProps> = ({
               setLocationName(loc.name)
             }}
             onDetectGps={handleDetectLocation}
+            onRefresh={handleRefreshWeather}
           />
 
           {/* Sự kiện & Ngày kỷ niệm */}

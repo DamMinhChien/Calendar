@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Crosshair } from '@phosphor-icons/react'
+import { ArrowsClockwise, Crosshair } from '@phosphor-icons/react'
 import {
   ENGLISH_DAYS,
   getFullDateInfo,
@@ -92,6 +92,25 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
         setLoadingWeather(false)
       },
     )
+  }
+
+  const handleRefreshWeather = () => {
+    setLoadingWeather(true)
+    fetchWeatherForDate(
+      selectedLocation.lat,
+      selectedLocation.lon,
+      date,
+      isEn,
+      true,
+    )
+      .then((data) => {
+        setWeather(data)
+        setLoadingWeather(false)
+      })
+      .catch(() => {
+        setWeather(null)
+        setLoadingWeather(false)
+      })
   }
 
   // 3. Sắp tới (Sự kiện sắp diễn ra - Luôn tính từ HÔM NAY)
@@ -283,6 +302,30 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
                 }}
               >
                 <Crosshair size={14} weight="bold" />
+              </button>
+              <button
+                type="button"
+                onClick={handleRefreshWeather}
+                disabled={loadingWeather}
+                title={isEn ? 'Refresh Weather' : 'Làm mới thời tiết'}
+                style={{
+                  background: 'var(--surface)',
+                  border: '1px solid var(--btn)',
+                  borderRadius: 6,
+                  padding: '2px 6px',
+                  fontSize: 11,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: loadingWeather ? 0.6 : 1,
+                }}
+              >
+                <ArrowsClockwise
+                  size={14}
+                  weight="bold"
+                  className={loadingWeather ? 'animate-spin' : ''}
+                />
               </button>
             </div>
           </div>

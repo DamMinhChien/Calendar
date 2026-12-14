@@ -1,5 +1,13 @@
 import { SolarDate } from 'lunar-date-vn'
 import {
+  getDay,
+  getDayOfYear,
+  getDaysInYear,
+  getISOWeek,
+  differenceInCalendarDays,
+  endOfYear,
+} from 'date-fns'
+import {
   resolveEventsForDate,
   type CalendarEventResult,
 } from './events/resolver'
@@ -30,7 +38,7 @@ export interface LunarDateInfo {
   isOffDay: boolean
 }
 
-/** Lấy đầy đủ thông tin Âm - Dương & Tra cứu từ điển Sự kiện cho một ngày */
+/** Lấy đầy đủ thông tin Âm - Dương & Tra cứu từ điển Sự kiện cho một ngày sử dụng date-fns & lunar-date-vn */
 export function getFullDateInfo(date: Date): LunarDateInfo {
   const dd = date.getDate()
   const mm = date.getMonth() + 1
@@ -50,28 +58,13 @@ export function getFullDateInfo(date: Date): LunarDateInfo {
   const monthCanChi = lunar ? lunar.getMonthName() : ''
   const dayCanChi = lunar ? lunar.getDayName() : ''
 
-  // Tính số ngày trong năm
-  const startOfYear = new Date(yyyy, 0, 1)
-  const isLeapYear = (yyyy % 4 === 0 && yyyy % 100 !== 0) || yyyy % 400 === 0
-  const totalDaysInYear = isLeapYear ? 366 : 365
+  // Dùng date-fns để tính toán các thông số ngày trong năm chuẩn xác 100%
+  const dayOfYear = getDayOfYear(date)
+  const totalDaysInYear = getDaysInYear(date)
+  const daysRemaining = differenceInCalendarDays(endOfYear(date), date)
+  const weekOfYear = getISOWeek(date)
+  const dayOfWeek = getDay(date) // 0 = Chủ nhật
 
-  const diffTime = Math.abs(date.getTime() - startOfYear.getTime())
-  const dayOfYear = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1
-  const daysRemaining = totalDaysInYear - dayOfYear
-
-  // Tính số tuần trong năm (ISO-8601 week)
-  const tempDate = new Date(date.valueOf())
-  const dayNum = (date.getDay() + 6) % 7
-  tempDate.setDate(tempDate.getDate() - dayNum + 3)
-  const firstThursday = tempDate.valueOf()
-  tempDate.setMonth(0, 1)
-  if (tempDate.getDay() !== 4) {
-    tempDate.setMonth(0, 1 + ((4 - tempDate.getDay() + 7) % 7))
-  }
-  const weekOfYear =
-    1 + Math.round((firstThursday - tempDate.valueOf()) / 604800000)
-
-  const dayOfWeek = date.getDay() // 0 = Chủ nhật
   const isSunday = dayOfWeek === 0
   const isSaturday = dayOfWeek === 6
 

@@ -348,7 +348,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
 
                   <span className="vn-lm relative z-10">{lunarText}</span>
 
-                  {/* Event Label Line */}
+                  {/* Event Label Line (Thuần chữ để hiển thị trọn vẹn tên sự kiện, không bị emoji chiếm diện tích) */}
                   {primaryRealEvent && (
                     <div
                       className="relative z-10"
@@ -368,16 +368,8 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
                         }`}
                         style={{
                           flex: 1,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 3,
                         }}
                       >
-                        {primaryRealEvent.icon && (
-                          <span className="text-[13px] leading-none select-none">
-                            {primaryRealEvent.icon}
-                          </span>
-                        )}
                         <span className="truncate">
                           {primaryRealEvent.shortName}
                         </span>

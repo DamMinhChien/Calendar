@@ -1,4 +1,14 @@
 import { SolarDate } from 'lunar-date-vn'
+import {
+  getDay,
+  getDayOfYear,
+  getDaysInYear,
+  getDaysInMonth,
+  isLeapYear,
+  format,
+  startOfDay,
+  addDays,
+} from 'date-fns'
 import { ALL_CALENDAR_RULES } from './rules'
 import type {
   CalendarEventResult,
@@ -14,7 +24,7 @@ export type {
   EventImportance,
 } from './types'
 
-/** Tạo ngữ cảnh thông tin ngày sử dụng thư viện lunar-date-vn */
+/** Tạo ngữ cảnh thông tin ngày sử dụng date-fns & lunar-date-vn */
 export function createDayContext(date: Date): DayContext {
   const solarDay = date.getDate()
   const solarMonth = date.getMonth() + 1
@@ -29,15 +39,10 @@ export function createDayContext(date: Date): DayContext {
   const lunarYear = lunarDetails ? lunarDetails.year : solarYear
   const isLeapLunarMonth = Boolean(lunarDetails?.leap_month)
 
-  const dayOfWeek = date.getDay() // 0 = Sun, 1 = Mon, ..., 6 = Sat
-
-  const isLeapYear =
-    (solarYear % 4 === 0 && solarYear % 100 !== 0) || solarYear % 400 === 0
-  const totalDaysInYear = isLeapYear ? 366 : 365
-
-  const startOfYear = new Date(solarYear, 0, 1)
-  const diffTime = Math.abs(date.getTime() - startOfYear.getTime())
-  const dayOfYear = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1
+  const dayOfWeek = getDay(date) // 0 = Sun, 1 = Mon, ..., 6 = Sat
+  const isLeap = isLeapYear(date)
+  const totalDaysInYear = getDaysInYear(date)
+  const dayOfYear = getDayOfYear(date)
 
   return {
     solarDate: date,
@@ -51,15 +56,15 @@ export function createDayContext(date: Date): DayContext {
     dayOfWeek,
     dayOfYear,
     totalDaysInYear,
-    isLeapYear,
+    isLeapYear: isLeap,
     lunarDateInstance,
     solarDateInstance,
   }
 }
 
-/** Tính tổng số ngày của một tháng Dương Lịch */
+/** Tính tổng số ngày của một tháng Dương Lịch sử dụng date-fns */
 function getDaysInSolarMonth(year: number, month: number): number {
-  return new Date(year, month, 0).getDate()
+  return getDaysInMonth(new Date(year, month - 1, 1))
 }
 
 /** Đánh giá xem một quy tắc event có khớp với ngày hiện tại hay không */
@@ -168,19 +173,17 @@ export interface UpcomingEventResult extends CalendarEventResult {
   dateFormatted: string // e.g. "19/12/2026"
 }
 
-/** Lấy danh sách sự kiện sắp tới tính từ một mốc thời gian (Mặc định tính từ HÔM NAY) */
+/** Lấy danh sách sự kiện sắp tới tính từ một mốc thời gian sử dụng date-fns */
 export function getUpcomingEvents(
   fromDate: Date = new Date(),
   daysAhead: number = 45,
   limit: number = 8,
 ): UpcomingEventResult[] {
   const upcoming: UpcomingEventResult[] = []
-  const start = new Date(fromDate)
-  start.setHours(0, 0, 0, 0)
+  const start = startOfDay(fromDate)
 
   for (let i = 0; i <= daysAhead; i++) {
-    const targetDate = new Date(start)
-    targetDate.setDate(start.getDate() + i)
+    const targetDate = addDays(start, i)
 
     const events = resolveEventsForDate(targetDate)
     // Bỏ qua Mùng 1 & Rằm thông thường để ưu tiên cho sự kiện thực sự
@@ -189,15 +192,11 @@ export function getUpcomingEvents(
     )
 
     for (const ev of filteredEvents) {
-      const dd = String(targetDate.getDate()).padStart(2, '0')
-      const mm = String(targetDate.getMonth() + 1).padStart(2, '0')
-      const yyyy = targetDate.getFullYear()
-
       upcoming.push({
         ...ev,
         date: targetDate,
         daysUntil: i,
-        dateFormatted: `${dd}/${mm}/${yyyy}`,
+        dateFormatted: format(targetDate, 'dd/MM/yyyy'),
       })
 
       if (upcoming.length >= limit) break
