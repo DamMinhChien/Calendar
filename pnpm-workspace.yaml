@@ -1,2 +1,2 @@
 minimumReleaseAgeExclude:
-  - '@types/node@24.13.2'
+  - "@types/node@24.13.2"

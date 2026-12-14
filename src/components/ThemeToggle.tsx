@@ -25,7 +25,9 @@ export function ThemeToggle() {
       size="icon"
       className="rounded-lg shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 hover:text-primary transition-all duration-300 active:scale-95 group"
       onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-      title={theme === 'light' ? 'Chuyển sang chế độ tối' : 'Chuyển sang chế độ sáng'}
+      title={
+        theme === 'light' ? 'Chuyển sang chế độ tối' : 'Chuyển sang chế độ sáng'
+      }
     >
       <span className="material-symbols-outlined transition-all duration-500 group-hover:rotate-45">
         {theme === 'light' ? 'dark_mode' : 'light_mode'}

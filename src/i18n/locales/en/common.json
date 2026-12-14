@@ -21,6 +21,34 @@
     "language": "Language",
     "switchTo": "Switch to {{language}}"
   },
+  "calendar": {
+    "title": "Perpetual Calendar",
+    "solar": "Solar Calendar",
+    "lunar": "Lunar Calendar",
+    "today": "Today",
+    "goToDate": "Go to date…",
+    "weather": "Weather",
+    "weatherLoading": "Loading...",
+    "weatherNoData": "No weather data",
+    "rain": "Rain",
+    "wind": "Wind",
+    "feelsLike": "Feels like",
+    "uv": "UV",
+    "upcoming": "Upcoming Events",
+    "daysCount": "{{count}} days",
+    "daysCountToday": "Today",
+    "dayDetails": "Day details →",
+    "leap": "leap",
+    "year": "year",
+    "month": "Month",
+    "day": "Day",
+    "legend": {
+      "today": "Today",
+      "holiday": "Sunday / Holiday",
+      "lunarSpecial": "1st & 15th Lunar",
+      "lunarDate": "Lunar date"
+    }
+  },
   "palette": {
     "placeholder": "What tool are you looking for? (e.g. base64, hash...)",
     "empty": "No tools match \"{{query}}\".",

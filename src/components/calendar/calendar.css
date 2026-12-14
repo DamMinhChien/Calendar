@@ -1,0 +1,671 @@
+.vn {
+  --bg: #f6f8f4;
+  --surface: #ffffff;
+  --ink: #1b2620;
+  --ink2: #3d4a42;
+  --muted: #5f6b63;
+  --line: #dde5dd;
+  --line2: #e9efe9;
+  --btn: #cbd6cc;
+  --other: #f0f4ef;
+  --chip: #edf2ec;
+  --red: #1f7a4d;
+  --redtint: #ddf0e3;
+  --dark: #e3f1e8;
+  --darkfg: #16301f;
+  --darksub: #4b6355;
+  --darkline: #b9d3c2;
+  --darkred: #1f7a4d;
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-feature-settings:
+    "tnum" 1,
+    "lnum" 1;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, #e6f3ea 0%, #f4faf6 280px, #fff 620px) no-repeat,
+    #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.dark .vn {
+  background: linear-gradient(180deg, #16271d, #111713 400px);
+  --bg: #111713;
+  --surface: #18201b;
+  --ink: #e9f1eb;
+  --ink2: #c5d3c9;
+  --muted: #9aaa9f;
+  --line: #2b382f;
+  --line2: #222d26;
+  --btn: #3b4a40;
+  --other: #141b16;
+  --chip: #222d26;
+  --red: #5fc08a;
+  --redtint: #1f3a2a;
+  --dark: #1f3a2a;
+  --darkfg: #e9f4ec;
+  --darksub: #a9c4b3;
+  --darkline: #3b5a47;
+  --darkred: #8fd5ac;
+}
+
+.vn * {
+  box-sizing: border-box;
+}
+
+.vn button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.vn button:focus-visible,
+.vn a:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Font Serif Lora hỗ trợ tiếng Việt tuyệt đẹp cho Tiêu đề tháng & Số lớn */
+.vn-serif {
+  font-family: "Lora", "Newsreader", "Georgia", serif;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Header container alignment & max-width 1140px */
+.vn-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 12px 24px;
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.vn-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.vn-logo b {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #1f7a4d;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Lora", serif;
+  font-size: 21px;
+  font-weight: 600;
+}
+
+.vn-logo span {
+  font-family: "Lora", serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.vn-iconbtn {
+  height: 38px;
+  min-width: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--btn);
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.vn-iconbtn:hover {
+  background: var(--chip);
+}
+
+/* Above-The-Fold Main Layout Optimization - 1140px Max Width */
+.vn-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 12px 24px 28px;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.vn-left {
+  flex: 999 1 600px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vn-right {
+  flex: 1 1 320px;
+  min-width: 0;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Perforated edge line separating green top bar from calendar sheet */
+.vn-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  background: var(--red);
+  color: #fff;
+  padding: 14px 18px;
+  border-radius: 16px 16px 0 0;
+  margin-bottom: -10px;
+  border-bottom: 2px dashed rgba(255, 255, 255, 0.4);
+  position: relative;
+}
+
+.vn-top .vn-eyebrow,
+.vn-top .vn-sub {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.vn-top .vn-iconbtn {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.6);
+  color: #fff;
+  height: 36px;
+}
+
+.vn-top .vn-iconbtn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.vn-top .vn-primary {
+  background: #fff;
+  color: #17603c;
+  border-color: #fff;
+  height: 36px;
+}
+
+.vn-top .vn-primary:hover {
+  background: #e6f3ea;
+}
+
+.vn-top :focus-visible {
+  outline-color: #fff;
+}
+
+.vn-eyebrow {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vn-title {
+  margin: 1px 0 0;
+  font-family: "Lora", serif;
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-feature-settings: "tnum" 1;
+}
+
+.vn-sub {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted);
+  font-feature-settings: "tnum" 1;
+}
+
+.vn-primary {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid var(--red);
+  background: var(--red);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vn-primary:hover {
+  background: #17603c;
+}
+
+/* Stacked Paper Pages Box-Shadow Effect */
+.vn-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.05),
+    0 3px 0 -1px var(--surface),
+    0 3px 1px 0 rgba(0, 0, 0, 0.05),
+    0 6px 0 -2px var(--bg),
+    0 6px 2px -1px rgba(0, 0, 0, 0.05),
+    0 14px 20px -4px rgba(16, 42, 28, 0.12);
+  position: relative;
+}
+
+/* Page Curl / Peel shadow at bottom-right corner */
+.vn-card::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, transparent 50%, rgba(0, 0, 0, 0.05) 50%);
+  border-bottom-right-radius: 16px;
+  pointer-events: none;
+}
+
+.vn-left > .vn-card {
+  border-radius: 0 0 16px 16px;
+  border-top: 0;
+}
+
+.vn-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.vn-wd {
+  padding: 8px 0;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink2);
+}
+
+.vn-wd.sun {
+  color: var(--red);
+}
+
+/* Dynamic Cell Height Fill (100%) inside fixed-height grid container */
+.vn-cell {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  padding: 5px 7px;
+  background: var(--surface);
+  border-right: 1px solid var(--line2);
+  border-bottom: 1px solid var(--line2);
+  position: relative;
+  transition:
+    background 0.15s ease,
+    outline 0.15s ease;
+  font-feature-settings: "tnum" 1;
+  overflow: hidden;
+}
+
+.vn-cell:hover {
+  background: var(--chip);
+}
+
+.vn-cell.col6 {
+  border-right: 0;
+}
+
+.vn-cell.last {
+  border-bottom: 0;
+}
+
+/* Các ô thuộc tháng trước / tháng sau: Dimmed 40% & smaller font */
+.vn-cell.other {
+  background: var(--other);
+  opacity: 0.4;
+  filter: grayscale(0.5);
+}
+
+.vn-cell.other .vn-num {
+  font-size: 17px;
+  font-weight: 400;
+}
+
+/* Trạng thái ngày đang chọn (Selected): Soft shadow + 2px ring */
+.vn-cell.sel {
+  background: var(--redtint);
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(31, 122, 77, 0.18);
+  font-weight: 600;
+  z-index: 2;
+}
+
+/* Trạng thái ngày Hôm nay */
+.vn-cell.today {
+  background: #ffe9cf;
+  border-radius: 6px;
+  outline: 1.5px solid #e8c79e;
+  outline-offset: -1.5px;
+}
+
+.dark .vn-cell.today {
+  background: #4a3820;
+}
+
+/* Can Chi ngày ở góc dưới bên trái */
+.vn-cc {
+  margin-top: auto;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink2);
+  text-align: left;
+}
+
+.vn-cell:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+}
+
+.vn-num {
+  font-family: "Lora", serif;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--ink);
+  font-feature-settings: "tnum" 1;
+}
+
+.vn-num.red {
+  color: var(--red);
+}
+
+.vn-num.dim {
+  color: var(--muted);
+}
+
+/* Số ngày Âm lịch ở góc phải - 12.5px dễ đọc dạng tabular-nums */
+.vn-lunar {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  padding-top: 1px;
+  font-feature-settings: "tnum" 1;
+}
+
+.vn-lunar.red {
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* Badge +1 cho ngày có nhiều hơn 1 sự kiện */
+.vn-more-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--red);
+  background: var(--redtint);
+  border-radius: 4px;
+  padding: 0 4px;
+  flex-shrink: 0;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Single line truncate for Event Badges in cells */
+.vn-ev {
+  margin-top: auto;
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  width: 100%;
+  display: block;
+}
+
+.vn-ev.holiday {
+  color: #9b1c1c;
+  background: #fde8e8;
+  border: 1px solid #f8b4b4;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.dark .vn-ev.holiday {
+  color: #fca5a5;
+  background: #450a0a;
+  border-color: #7f1d1d;
+}
+
+.vn-ev.commemorative {
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  font-weight: 500;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.dark .vn-ev.commemorative {
+  background: #0c4a6e;
+  color: #7dd3fc;
+  border-color: #0369a1;
+}
+
+.vn-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 10px 4px 4px;
+  font-feature-settings: "tnum" 1;
+}
+
+.vn-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Tear-off Daily Pad (Tờ lịch xé) styling */
+.vn-hero {
+  background: var(--dark);
+  color: var(--darkfg);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.05),
+    0 3px 0 -1px var(--dark),
+    0 3px 1px 0 rgba(0, 0, 0, 0.05),
+    0 10px 16px -3px rgba(16, 42, 28, 0.14);
+  position: relative;
+  font-feature-settings: "tnum" 1;
+}
+
+.vn-big {
+  font-family: "Lora", serif;
+  font-size: 46px;
+  line-height: 0.95;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin-top: 2px;
+  font-feature-settings: "tnum" 1;
+}
+
+.vn-lbig {
+  font-family: "Lora", serif;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--darkred);
+  margin-top: 4px;
+  font-feature-settings: "tnum" 1;
+}
+
+.vn-h2 {
+  margin: 0;
+  font-family: "Lora", serif;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/* Primary CTA button style for "Chi tiết ngày →" */
+.vn-cta-btn {
+  height: 38px;
+  border-radius: 10px;
+  background: #1f7a4d;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 4px 12px rgba(31, 122, 77, 0.25);
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+  width: 100%;
+}
+
+.vn-cta-btn:hover {
+  background: #17603c;
+  transform: translateY(-1px);
+}
+
+.dark .vn-cta-btn {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.dark .vn-cta-btn:hover {
+  background: #16a34a;
+}
+
+.vn-up {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border: 0;
+  border-top: 1px solid var(--line2);
+  background: none;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  font-feature-settings: "tnum" 1;
+}
+
+.vn-up:hover {
+  background: var(--chip);
+  border-radius: 8px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+@media (max-width: 720px) {
+  .vn-header {
+    padding: 10px 16px;
+  }
+  .vn-main {
+    padding: 10px 12px 24px;
+    gap: 14px;
+  }
+  .vn-title {
+    font-size: 22px;
+  }
+  .vn-wd {
+    padding: 6px 0;
+    font-size: 11px;
+  }
+  .vn-cell {
+    min-height: 50px;
+    padding: 3px;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    position: relative;
+  }
+  .vn-cell .vn-top2 {
+    justify-content: center;
+  }
+  .vn-num {
+    font-size: 18px;
+  }
+  .vn-lunar {
+    display: none;
+  }
+  .vn-lm {
+    display: block !important;
+  }
+  .vn-ev,
+  .vn-cc {
+    display: none;
+  }
+  .vn-dot {
+    display: block !important;
+  }
+  .vn-hero {
+    padding: 14px;
+    border-radius: 14px;
+  }
+  .vn-big {
+    font-size: 40px;
+  }
+  .vn-lbig {
+    font-size: 24px;
+  }
+}
+
+.vn-lm,
+.vn-dot {
+  display: none;
+}
+
+.vn-lm {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.vn-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+.dark .vn .vn-hour.good,
+.dark .vn .vn-primary {
+  color: #0e2417;
+}
+
+.dark .vn .vn-hour.good small {
+  color: #1b4a2e;
+}
+
+.vn-primary:hover {
+  background: #17603c;
+}

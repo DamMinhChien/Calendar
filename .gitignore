@@ -31,3 +31,6 @@ dist-ssr
 .env
 .claude/
 .astro/
+
+.vercel
+.env*

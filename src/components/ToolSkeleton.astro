@@ -1,8 +1,8 @@
 ---
 // Hiển thị trong lúc island React của công cụ đang tải (dùng qua slot="fallback")
-import { getT } from "../i18n/server";
-import { localeFromPath } from "../i18n/config";
-const t = getT(localeFromPath(Astro.url.pathname), "common");
+import { getT } from '../i18n/server'
+import { localeFromPath } from '../i18n/config'
+const t = getT(localeFromPath(Astro.url.pathname), 'common')
 ---
 
 <div class="max-w-6xl mx-auto space-y-5 animate-pulse" role="status" aria-label={t("skeleton.loading")}>

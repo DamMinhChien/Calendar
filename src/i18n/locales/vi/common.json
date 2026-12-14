@@ -21,6 +21,34 @@
     "language": "Ngôn ngữ",
     "switchTo": "Chuyển sang {{language}}"
   },
+  "calendar": {
+    "title": "Lịch Vạn Niên",
+    "solar": "Dương lịch",
+    "lunar": "Âm lịch",
+    "today": "Hôm nay",
+    "goToDate": "Đến ngày…",
+    "weather": "Thời tiết",
+    "weatherLoading": "Đang tải...",
+    "weatherNoData": "Không có dữ liệu thời tiết",
+    "rain": "Mưa",
+    "wind": "Gió",
+    "feelsLike": "Cảm nhận",
+    "uv": "UV",
+    "upcoming": "Sắp tới",
+    "daysCount": "{{count}} ngày",
+    "daysCountToday": "Hôm nay",
+    "dayDetails": "Chi tiết ngày →",
+    "leap": "nhuận",
+    "year": "năm",
+    "month": "tháng",
+    "day": "ngày",
+    "legend": {
+      "today": "Hôm nay",
+      "holiday": "Chủ nhật / Lễ",
+      "lunarSpecial": "1/11 Mùng 1, Rằm",
+      "lunarDate": "Ngày âm"
+    }
+  },
   "palette": {
     "placeholder": "Bạn muốn tìm công cụ gì? (VD: base64, hash...)",
     "empty": "Không tìm thấy công cụ nào phù hợp với \"{{query}}\".",

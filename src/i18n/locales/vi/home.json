@@ -1,10 +1,10 @@
 {
-  "badge": "{{count}} công cụ · chạy ngay trên trình duyệt",
-  "title1": "Công cụ cho dev,",
-  "title2": "gọn và nhanh",
-  "desc": "Format code, mã hóa, xóa nền ảnh, test API và nhiều hơn nữa. Không cần đăng nhập, dữ liệu không gửi đi đâu.",
-  "searchButton": "Tìm công cụ (JSON, hash, base64, xóa nền...)",
+  "badge": "Lịch Vạn Niên Âm Dương Việt Nam",
+  "title1": "Lịch Vạn Niên",
+  "title2": "Âm Dương Việt Nam",
+  "desc": "Tra cứu ngày Âm Lịch, Dương Lịch, Can Chi, Lễ Tết và số ngày trong năm nhanh chóng, chính xác.",
+  "searchButton": "Tìm kiếm...",
   "comingSoon": "Sắp có",
-  "footerBefore": "do Đàm Minh Chiến xây dựng. Có góp ý hay lỗi, cứ báo mình nhé.",
+  "footerBefore": "do Đàm Minh Chiến xây dựng.",
   "feedbackButton": "Góp ý / Báo lỗi"
 }

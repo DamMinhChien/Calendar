@@ -1,40 +1,55 @@
 ---
-import "../index.css";
-import Overlays from "../components/Overlays";
-import TopNav from "../components/TopNav";
-import { getT } from "../i18n/server";
-import { defaultLocale, localeFromPath, localePath, localeTags, locales, LANG_STORAGE_KEY, stripLocale } from "../i18n/config";
+import '../index.css'
+import Overlays from '../components/Overlays'
+import TopNav from '../components/TopNav'
+import { getT } from '../i18n/server'
+import {
+  defaultLocale,
+  localeFromPath,
+  localePath,
+  localeTags,
+  locales,
+  LANG_STORAGE_KEY,
+  stripLocale,
+} from '../i18n/config'
 
 interface Props {
-  title?: string;
-  description?: string;
-  keywords?: string[];
+  title?: string
+  description?: string
+  keywords?: string[]
   /** Dữ liệu có cấu trúc (JSON-LD) của trang */
-  jsonLd?: Record<string, unknown>[];
+  jsonLd?: Record<string, unknown>[]
+  /** Trang tự có header riêng: bỏ TopNav và nền app */
+  bare?: boolean
 }
 
-const SITE_NAME = "Calendar";
+const SITE_NAME = 'Calendar'
 
 // Ngôn ngữ lấy từ URL: /en/... là tiếng Anh, còn lại là tiếng Việt (mặc định)
-const locale = localeFromPath(Astro.url.pathname);
-const t = getT(locale, "common");
+const locale = localeFromPath(Astro.url.pathname)
+const t = getT(locale, 'common')
 
 const {
   title,
-  description = t("site.description"),
-  keywords = t("site.keywords").split(", "),
+  description = t('site.description'),
+  keywords = t('site.keywords').split(', '),
   jsonLd = [],
-} = Astro.props;
+  bare = false,
+} = Astro.props
 
-const fullTitle = title ? `${title} | ${SITE_NAME}` : t("site.title");
-// `site` được cấu hình trong astro.config.mjs
-// (build.format "file" cho pathname dạng /base64.html nên cần bỏ đuôi để canonical là /base64)
-const cleanPath = Astro.url.pathname.replace(/(\/index)?\.html$/, "").replace(/\/$/, "");
-const canonical = new URL(cleanPath || "/", Astro.site).href;
-// Các bản ngôn ngữ của cùng một trang (cho hreflang)
-const basePath = stripLocale(cleanPath || "/");
-const alternates = locales.map((l) => ({ locale: l, href: new URL(localePath(l, basePath), Astro.site).href }));
-const ogImage = new URL("/favicon.svg", Astro.site).href;
+const fullTitle = title ? `${title} | ${SITE_NAME}` : t('site.title')
+
+const cleanPath = Astro.url.pathname
+  .replace(/(\/index)?\.html$/, '')
+  .replace(/\/$/, '')
+const canonical = new URL(cleanPath || '/', Astro.site).href
+
+const basePath = stripLocale(cleanPath || '/')
+const alternates = locales.map((l) => ({
+  locale: l,
+  href: new URL(localePath(l, basePath), Astro.site).href,
+}))
+const ogImage = new URL('/logo.png', Astro.site).href
 ---
 
 <!doctype html>
@@ -50,7 +65,12 @@ const ogImage = new URL("/favicon.svg", Astro.site).href;
     <link rel="canonical" href={canonical} />
     {alternates.map((a) => <link rel="alternate" hreflang={localeTags[a.locale].bcp47} href={a.href} />)}
     <link rel="alternate" hreflang="x-default" href={alternates.find((a) => a.locale === defaultLocale)!.href} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Favicon Tab Web bằng logo mới -->
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="shortcut icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
 
@@ -75,7 +95,7 @@ const ogImage = new URL("/favicon.svg", Astro.site).href;
 
     {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
 
-    <!-- Fonts -->
+    <!-- Fonts: Google Fonts Be Vietnam Pro & Lora cho tiếng Việt tuyệt đẹp -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -83,7 +103,7 @@ const ogImage = new URL("/favicon.svg", Astro.site).href;
       rel="stylesheet"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,400..700;1,400..700&display=swap"
       rel="stylesheet"
     />
 
@@ -118,17 +138,21 @@ const ogImage = new URL("/favicon.svg", Astro.site).href;
     </script>
   </head>
   <body>
-    <div class="app-bg flex flex-col h-screen text-foreground font-display overflow-hidden">
-      <!-- Giữ chỗ chiều cao thanh nav trong lúc island tải -->
-      <div class="h-16 shrink-0">
-        <TopNav client:only="react">
-          <a slot="fallback" href={localePath(locale, "/")} class="flex h-16 items-center gap-2.5 px-4 md:px-8 text-lg font-bold text-foreground">Calendar</a>
-        </TopNav>
+    {bare ? (
+      <div class="h-screen overflow-y-auto"><slot /></div>
+    ) : (
+      <div class="app-bg flex flex-col h-screen text-foreground font-display overflow-hidden">
+        <!-- Giữ chỗ chiều cao thanh nav trong lúc island tải -->
+        <div class="h-16 shrink-0">
+          <TopNav client:only="react">
+            <a slot="fallback" href={localePath(locale, "/")} class="flex h-16 items-center gap-2.5 px-4 md:px-8 text-lg font-bold text-foreground">Calendar</a>
+          </TopNav>
+        </div>
+        <main class="flex-1 min-h-0 overflow-y-auto p-4 md:p-8">
+          <slot />
+        </main>
       </div>
-      <main class="flex-1 min-h-0 overflow-y-auto p-4 md:p-8">
-        <slot />
-      </main>
-    </div>
+    )}
 
     <Overlays client:only="react" />
   </body>

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/1.9.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -7,15 +7,16 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "ignore": [
-      "node_modules",
-      "dist",
-      "tsconfig.json",
-      "tsconfig.app.json",
-      "tsconfig.node.json",
-      "package-lock.json",
-      "swagger.json",
-      "src/api/generated.ts"
+    "includes": [
+      "**",
+      "!**/node_modules",
+      "!**/dist",
+      "!**/tsconfig.json",
+      "!**/tsconfig.app.json",
+      "!**/tsconfig.node.json",
+      "!**/package-lock.json",
+      "!**/swagger.json",
+      "!**/src/api/generated.ts"
     ]
   },
   "formatter": {
@@ -23,10 +24,15 @@
     "indentStyle": "space",
     "indentWidth": 2
   },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "style": {
         "noNonNullAssertion": "off",
         "useImportType": "off"

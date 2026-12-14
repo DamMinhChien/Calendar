@@ -72,7 +72,7 @@
     --input: 240 12% 21%;
     --ring: 258 90% 68%;
 
-    --glow-a: 258 90% 66% / 0.20;
+    --glow-a: 258 90% 66% / 0.2;
     --glow-b: 190 90% 55% / 0.08;
   }
 
@@ -82,7 +82,9 @@
 
   body {
     @apply bg-background text-foreground transition-colors duration-300;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -91,18 +93,22 @@
 /* Sonner Loading Toast Custom Styles */
 [data-sonner-toast][data-type="loading"] {
   background-color: #fefce8 !important; /* yellow-50 */
-  color: #854d0e !important;           /* yellow-800 */
-  border-color: #fde047 !important;    /* yellow-300 */
+  color: #854d0e !important; /* yellow-800 */
+  border-color: #fde047 !important; /* yellow-300 */
 }
 
 [data-sonner-toast][data-type="loading"] [data-spinner] {
-  border-color: #ca8a04 !important;    /* yellow-600 */
+  border-color: #ca8a04 !important; /* yellow-600 */
   border-top-color: transparent !important;
 }
 
 @layer utilities {
   .material-symbols-outlined {
-    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-variation-settings:
+      "FILL" 0,
+      "wght" 400,
+      "GRAD" 0,
+      "opsz" 24;
     display: inline-block;
     line-height: 1;
     text-transform: none;
@@ -111,10 +117,15 @@
     white-space: nowrap;
     direction: ltr;
   }
-  
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   /* Custom focus for inputs to match brand secondary */
   .brand-focus:focus {
     outline: none;
@@ -140,7 +151,11 @@
 .app-bg {
   background-color: hsl(var(--background));
   background-image:
-    radial-gradient(1100px 480px at 50% -8%, hsl(var(--glow-a)), transparent 70%),
+    radial-gradient(
+      1100px 480px at 50% -8%,
+      hsl(var(--glow-a)),
+      transparent 70%
+    ),
     radial-gradient(800px 380px at 92% 0%, hsl(var(--glow-b)), transparent 65%);
   background-repeat: no-repeat;
 }

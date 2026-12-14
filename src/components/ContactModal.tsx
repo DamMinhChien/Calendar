@@ -1,22 +1,26 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { useAppStore } from "../store/useAppStore";
-import { useHotkeys } from "react-hotkeys-hook";
-import { useTranslation } from "../i18n/react";
+import { motion, AnimatePresence } from 'framer-motion'
+import { useAppStore } from '../store/useAppStore'
+import { useHotkeys } from 'react-hotkeys-hook'
+import { useTranslation } from '../i18n/react'
 
 export default function ContactModal() {
-  const { isContactOpen, setContactOpen } = useAppStore();
-  const { t } = useTranslation("common");
+  const { isContactOpen, setContactOpen } = useAppStore()
+  const { t } = useTranslation('common')
 
-  const email = import.meta.env.PUBLIC_CONTACT_EMAIL || "damminhchien220204@gmail.com";
-  const subject = encodeURIComponent(t("contact.mailSubject"));
-  const body = encodeURIComponent(t("contact.mailBody"));
+  const email =
+    import.meta.env.PUBLIC_CONTACT_EMAIL || 'damminhchien220204@gmail.com'
+  const subject = encodeURIComponent(t('contact.mailSubject'))
+  const body = encodeURIComponent(t('contact.mailBody'))
 
-  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${subject}&body=${body}`;
-  const outlookUrl = `https://outlook.live.com/mail/0/deeplink/compose?to=${email}&subject=${subject}&body=${body}`;
-  const mailtoUrl = `mailto:${email}?subject=${subject}&body=${body}`;
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${email}&su=${subject}&body=${body}`
+  const outlookUrl = `https://outlook.live.com/mail/0/deeplink/compose?to=${email}&subject=${subject}&body=${body}`
+  const mailtoUrl = `mailto:${email}?subject=${subject}&body=${body}`
 
   // Close when pressing Esc
-  useHotkeys('esc', () => setContactOpen(false), { enableOnFormTags: true, enabled: isContactOpen });
+  useHotkeys('esc', () => setContactOpen(false), {
+    enableOnFormTags: true,
+    enabled: isContactOpen,
+  })
 
   return (
     <AnimatePresence>
@@ -35,7 +39,7 @@ export default function ContactModal() {
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-md bg-card border border-border shadow-2xl rounded-2xl overflow-hidden pointer-events-auto flex flex-col relative"
             >
@@ -43,19 +47,25 @@ export default function ContactModal() {
               <div className="p-6 border-b border-border pb-4">
                 <div className="flex justify-between items-center mb-2">
                   <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-primary">mail</span>
+                    <span className="material-symbols-outlined text-primary">
+                      mail
+                    </span>
                   </div>
-                  <button 
+                  <button
                     onClick={() => setContactOpen(false)}
-                    aria-label={t("contact.close")}
+                    aria-label={t('contact.close')}
                     className="p-2 text-muted-foreground hover:bg-muted hover:text-foreground rounded-full transition-colors"
                   >
-                    <span className="material-symbols-outlined text-xl">close</span>
+                    <span className="material-symbols-outlined text-xl">
+                      close
+                    </span>
                   </button>
                 </div>
-                <h2 className="text-xl font-bold text-foreground">{t("contact.title")}</h2>
+                <h2 className="text-xl font-bold text-foreground">
+                  {t('contact.title')}
+                </h2>
                 <p className="text-sm text-muted-foreground mt-1">
-                  {t("contact.desc")}
+                  {t('contact.desc')}
                 </p>
               </div>
 
@@ -69,13 +79,23 @@ export default function ContactModal() {
                   className="w-full flex items-center p-3 rounded-xl border border-border bg-card hover:border-red-500/50 hover:shadow-sm transition-all group"
                 >
                   <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center mr-4 group-hover:scale-105 transition-transform">
-                    <img src="https://img.icons8.com/color/48/gmail-new.png" alt="Gmail" className="w-6 h-6" />
+                    <img
+                      src="https://img.icons8.com/color/48/gmail-new.png"
+                      alt="Gmail"
+                      className="w-6 h-6"
+                    />
                   </div>
                   <div className="flex-1 text-left">
-                    <h3 className="font-semibold text-foreground">{t("contact.gmail.title")}</h3>
-                    <p className="text-xs text-muted-foreground">{t("contact.gmail.desc")}</p>
+                    <h3 className="font-semibold text-foreground">
+                      {t('contact.gmail.title')}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      {t('contact.gmail.desc')}
+                    </p>
                   </div>
-                  <span className="material-symbols-outlined text-muted-foreground group-hover:text-red-500">chevron_right</span>
+                  <span className="material-symbols-outlined text-muted-foreground group-hover:text-red-500">
+                    chevron_right
+                  </span>
                 </a>
 
                 <a
@@ -86,13 +106,23 @@ export default function ContactModal() {
                   className="w-full flex items-center p-3 rounded-xl border border-border bg-card hover:border-blue-500/50 hover:shadow-sm transition-all group"
                 >
                   <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center mr-4 group-hover:scale-105 transition-transform">
-                    <img src="https://img.icons8.com/color/48/microsoft-outlook-2019--v2.png" alt="Outlook" className="w-6 h-6" />
+                    <img
+                      src="https://img.icons8.com/color/48/microsoft-outlook-2019--v2.png"
+                      alt="Outlook"
+                      className="w-6 h-6"
+                    />
                   </div>
                   <div className="flex-1 text-left">
-                    <h3 className="font-semibold text-foreground">{t("contact.outlook.title")}</h3>
-                    <p className="text-xs text-muted-foreground">{t("contact.outlook.desc")}</p>
+                    <h3 className="font-semibold text-foreground">
+                      {t('contact.outlook.title')}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      {t('contact.outlook.desc')}
+                    </p>
                   </div>
-                  <span className="material-symbols-outlined text-muted-foreground group-hover:text-blue-500">chevron_right</span>
+                  <span className="material-symbols-outlined text-muted-foreground group-hover:text-blue-500">
+                    chevron_right
+                  </span>
                 </a>
 
                 <a
@@ -101,13 +131,21 @@ export default function ContactModal() {
                   className="w-full flex items-center p-3 rounded-xl border border-border bg-card hover:border-foreground/30 hover:shadow-sm transition-all group"
                 >
                   <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center mr-4 group-hover:scale-105 transition-transform">
-                    <span className="material-symbols-outlined text-foreground">desktop_windows</span>
+                    <span className="material-symbols-outlined text-foreground">
+                      desktop_windows
+                    </span>
                   </div>
                   <div className="flex-1 text-left">
-                    <h3 className="font-semibold text-foreground">{t("contact.default.title")}</h3>
-                    <p className="text-xs text-muted-foreground">{t("contact.default.desc")}</p>
+                    <h3 className="font-semibold text-foreground">
+                      {t('contact.default.title')}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      {t('contact.default.desc')}
+                    </p>
                   </div>
-                  <span className="material-symbols-outlined text-muted-foreground">chevron_right</span>
+                  <span className="material-symbols-outlined text-muted-foreground">
+                    chevron_right
+                  </span>
                 </a>
               </div>
             </motion.div>
@@ -115,5 +153,5 @@ export default function ContactModal() {
         </>
       )}
     </AnimatePresence>
-  );
+  )
 }
