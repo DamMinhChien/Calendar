@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { ArrowsClockwise, Crosshair } from '@phosphor-icons/react'
+import { format } from 'date-fns'
 import {
   ENGLISH_DAYS,
   getFullDateInfo,
@@ -121,11 +122,9 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
   const dayOfWeekName = isEn
     ? ENGLISH_DAYS[info.dayOfWeek]
     : VIETNAMESE_DAYS[info.dayOfWeek]
-  const solarMonthName = isEn
-    ? new Date(info.solarYear, info.solarMonth - 1).toLocaleString('en-US', {
-        month: 'long',
-      })
-    : `Tháng ${info.solarMonth}`
+  const formattedSolarDateText = isEn
+    ? `${new Date(info.solarYear, info.solarMonth - 1).toLocaleString('en-US', { month: 'long' })}, ${info.solarYear}`
+    : format(date, 'dd/MM/yyyy')
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -159,7 +158,7 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
                 fontWeight: 500,
               }}
             >
-              {solarMonthName}, {info.solarYear}
+              {formattedSolarDateText}
             </div>
           </div>
 

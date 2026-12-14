@@ -26,6 +26,7 @@
     "date-fns": "^4.4.0",
     "framer-motion": "^14.14.0",
     "i18next": "^27.2.12",
+    "ky": "^2.3.0",
     "lucide-react": "^1.86.0",
     "lunar-date-vn": "^1.0.6",
     "radix-ui": "^1.8.1",

@@ -1,3 +1,4 @@
+import ky from 'ky'
 import { format, addDays, startOfDay, isBefore, isAfter } from 'date-fns'
 
 export interface LocationInfo {
@@ -333,16 +334,23 @@ export async function getAutoUserLocation(): Promise<LocationInfo> {
   return defaultLocation
 }
 
-/** Tìm kiếm địa điểm bất kỳ toàn cầu qua Open-Meteo Geocoding API */
+/** Tìm kiếm địa điểm bất kỳ toàn cầu qua Open-Meteo Geocoding API sử dụng thư viện ky */
 export async function searchOpenMeteoLocations(
   query: string,
 ): Promise<LocationInfo[]> {
   if (!query || query.trim().length < 2) return []
   try {
-    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.trim())}&count=6&language=vi&format=json`
-    const res = await fetch(url)
-    if (!res.ok) return []
-    const data = await res.json()
+    const data = await ky
+      .get('https://geocoding-api.open-meteo.com/v1/search', {
+        searchParams: {
+          name: query.trim(),
+          count: 6,
+          language: 'vi',
+          format: 'json',
+        },
+      })
+      .json<{ results?: any[] }>()
+
     if (!data.results) return []
     return data.results.map((r: any) => ({
       name: `${r.name}${r.admin1 ? `, ${r.admin1}` : ''}${r.country ? ` (${r.country})` : ''}`,
@@ -378,7 +386,7 @@ function formatDateToIso(date: Date): string {
   return format(date, 'yyyy-MM-dd')
 }
 
-/** Tải dữ liệu thời tiết cho một ngày cụ thể từ Open-Meteo sử dụng date-fns */
+/** Tải dữ liệu thời tiết từ Open-Meteo sử dụng ky HTTP client & date-fns */
 export async function fetchWeatherForDate(
   lat: number,
   lon: number,
@@ -433,20 +441,38 @@ export async function fetchWeatherForDate(
   const isHistorical = isBefore(targetDate, today)
 
   try {
-    let url: string
+    let data: any
 
     if (isHistorical) {
-      url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${dateStr}&end_date=${dateStr}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant&timezone=Asia/Ho_Chi_Minh`
+      data = await ky
+        .get('https://archive-api.open-meteo.com/v1/archive', {
+          searchParams: {
+            latitude: lat,
+            longitude: lon,
+            start_date: dateStr,
+            end_date: dateStr,
+            daily:
+              'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,wind_speed_10m_max,wind_direction_10m_dominant',
+            timezone: 'Asia/Ho_Chi_Minh',
+          },
+        })
+        .json<any>()
     } else {
-      url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&start_date=${dateStr}&end_date=${dateStr}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max&timezone=Asia/Ho_Chi_Minh`
+      data = await ky
+        .get('https://api.open-meteo.com/v1/forecast', {
+          searchParams: {
+            latitude: lat,
+            longitude: lon,
+            start_date: dateStr,
+            end_date: dateStr,
+            daily:
+              'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max',
+            timezone: 'Asia/Ho_Chi_Minh',
+          },
+        })
+        .json<any>()
     }
 
-    const res = await fetch(url)
-    if (!res.ok) {
-      throw new Error(`Open-Meteo API HTTP error status: ${res.status}`)
-    }
-
-    const data = await res.json()
     const daily = data.daily
 
     if (!daily || !daily.time || daily.time.length === 0) {
@@ -489,7 +515,7 @@ export async function fetchWeatherForDate(
     weatherCache.set(cacheKey, result)
     return result
   } catch (err) {
-    console.warn('Lỗi khi tải thời tiết từ Open-Meteo:', err)
+    console.warn('Lỗi khi tải thời tiết từ Open-Meteo via ky:', err)
     return null
   }
 }

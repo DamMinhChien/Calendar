@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { format } from 'date-fns'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog'
 import { getFullDateInfo, VIETNAMESE_DAYS } from '../../lib/lunarCalendar'
 import {
@@ -148,11 +149,13 @@ export const DateWeatherDetailModal: React.FC<DateWeatherDetailModalProps> = ({
           </div>
 
           <DialogTitle className="text-2xl sm:text-3xl font-black text-foreground tracking-tight font-serif">
-            Ngày {info.solarDay} tháng {info.solarMonth}, {info.solarYear}
+            {isEn
+              ? `Date ${info.solarDay}/${info.solarMonth}/${info.solarYear}`
+              : `Ngày ${format(date, 'dd/MM/yyyy')}`}
           </DialogTitle>
 
           <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
-            Âm lịch: Ngày {info.lunarDay} tháng {info.lunarMonth}{' '}
+            Âm lịch: Ngày {info.lunarDay}/{info.lunarMonth}{' '}
             {info.isLeap ? '(Nhuận)' : ''} • Năm {info.yearCanChi} (
             {info.dayCanChi})
           </p>
