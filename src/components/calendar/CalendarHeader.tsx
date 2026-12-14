@@ -8,16 +8,16 @@ import {
 } from '../../i18n/react'
 import { useAppStore } from '../../store/useAppStore'
 import { USFlag, VietnamFlag } from './shared/FlagIcon'
-import type { WeatherMode } from './shared/WeatherAmbientOverlay'
+import { WMO_WEATHER_CODES } from '../../lib/weather/openMeteo'
 
 interface CalendarHeaderProps {
-  demoWeatherMode?: WeatherMode
-  onSelectWeatherMode?: (mode: WeatherMode) => void
+  demoWmoCode?: number | 'auto'
+  onSelectWmoCode?: (code: number | 'auto') => void
 }
 
 export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
-  demoWeatherMode = 'auto',
-  onSelectWeatherMode,
+  demoWmoCode = 'auto',
+  onSelectWmoCode,
 }) => {
   const { theme, setTheme } = useAppStore()
   const [activeLang, setActiveLang] = useState<Locale>(currentLocale())
@@ -51,27 +51,30 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
         <span>Lịch Vạn Niên</span>
       </a>
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        {/* DEV MODE ONLY: Weather Demo Selector (Tự động ẩn ở Production) */}
-        {import.meta.env.DEV && onSelectWeatherMode && (
+        {/* DEV MODE ONLY: Weather Demo Selector cho ĐẦY ĐỦ 28 Mã WMO Weather Codes (Tự động ẩn ở Prod) */}
+        {import.meta.env.DEV && onSelectWmoCode && (
           <select
-            value={demoWeatherMode}
-            onChange={(e) => onSelectWeatherMode(e.target.value as WeatherMode)}
-            className="vn-iconbtn"
+            value={demoWmoCode}
+            onChange={(e) =>
+              onSelectWmoCode(
+                e.target.value === 'auto' ? 'auto' : Number(e.target.value),
+              )
+            }
+            className="vn-iconbtn max-w-[160px]"
             style={{
               fontSize: 12,
               fontWeight: 600,
               padding: '0 6px',
               cursor: 'pointer',
             }}
-            title="Dev Mode: Chọn nhanh thời tiết để kiểm thử"
+            title="Dev Mode: Chọn 1 trong 28 mã WMO để kiểm thử thời tiết"
           >
-            <option value="auto">🌤️ Tự động</option>
-            <option value="sunny">☀️ Nắng</option>
-            <option value="drizzle">🌧️ Mưa phùn</option>
-            <option value="rain">🌧️ Mưa rào</option>
-            <option value="thunderstorm">⚡ Giông sét</option>
-            <option value="snow">❄️ Tuyết</option>
-            <option value="fog">🌫️ Sương mù</option>
+            <option value="auto">🌤️ Tự động (API)</option>
+            {Object.values(WMO_WEATHER_CODES).map((item) => (
+              <option key={item.code} value={item.code}>
+                Mã {item.code}: {item.label}
+              </option>
+            ))}
           </select>
         )}
 

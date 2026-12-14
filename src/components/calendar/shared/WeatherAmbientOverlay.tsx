@@ -17,29 +17,45 @@ export type WeatherMode =
 interface WeatherAmbientOverlayProps {
   weather: DayWeatherData | null
   overrideMode?: WeatherMode // Chế độ test demo (Nắng / Mưa phùn / Mưa rào / Giông sét / Tuyết / Sương mù)
+  overrideWmoCode?: number | 'auto' // Chọn 1 trong 28 mã WMO trực tiếp để test
 }
 
 export const WeatherAmbientOverlay: React.FC<WeatherAmbientOverlayProps> = ({
   weather,
   overrideMode = 'auto',
+  overrideWmoCode = 'auto',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [lightningFlash, setLightningFlash] = useState<boolean>(false)
   const [lightningPath, setLightningPath] = useState<string>('')
   const [accumulationProgress, setAccumulationProgress] = useState<number>(0.1)
 
+  // Lấy mã WMO thực tế (từ API hoặc từ Dev Demo Code Selector)
+  const effectiveWmoCode = React.useMemo<number | null>(() => {
+    if (typeof overrideWmoCode === 'number') return overrideWmoCode
+    if (weather) return weather.weatherCode
+    return null
+  }, [weather, overrideWmoCode])
+
   // Lấy cấu hình WMO Code Overlay trực tiếp từ 28 mã WMO chuẩn
   const wmoOverlayConfig = React.useMemo<WmoOverlayConfig | null>(() => {
-    if (!weather) return null
-    return WMO_CODE_OVERLAY_MAP[weather.weatherCode] || null
-  }, [weather])
+    if (effectiveWmoCode === null) return null
+    return WMO_CODE_OVERLAY_MAP[effectiveWmoCode] || null
+  }, [effectiveWmoCode])
 
   // Xác định mode thời tiết thực tế dựa trên 28 mã WMO hoặc overrideMode demo
   const activeMode = React.useMemo<WeatherMode>(() => {
     if (overrideMode !== 'auto') return overrideMode
     if (wmoOverlayConfig) return wmoOverlayConfig.mode
     return 'sunny'
-  }, [weather, overrideMode, wmoOverlayConfig])
+  }, [overrideMode, wmoOverlayConfig])
+
+  // Tự động chuyển giao diện sang Dark Mode khi trời mưa rào / giông bão để đồng bộ không khí bão tố
+  useEffect(() => {
+    if (activeMode === 'rain' || activeMode === 'thunderstorm') {
+      document.documentElement.classList.add('dark')
+    }
+  }, [activeMode])
 
   // Tăng dần mức độ đọng tuyết / đọng nước ở đáy màn hình theo thời gian (Vật lý đọng dần)
   useEffect(() => {

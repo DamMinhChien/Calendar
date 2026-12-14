@@ -4,10 +4,7 @@ import { CalendarHeader } from './CalendarHeader'
 import { DateWeatherDetailModal } from './DateWeatherDetailModal'
 import { DayDetailPanel } from './DayDetailPanel'
 import { MonthCalendarGrid } from './MonthCalendarGrid'
-import {
-  WeatherAmbientOverlay,
-  type WeatherMode,
-} from './shared/WeatherAmbientOverlay'
+import { WeatherAmbientOverlay } from './shared/WeatherAmbientOverlay'
 import {
   fetchWeatherForDate,
   getAutoUserLocation,
@@ -17,7 +14,7 @@ import {
 export const VanNienCalendar: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date())
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
-  const [demoWeatherMode, setDemoWeatherMode] = useState<WeatherMode>('auto')
+  const [demoWmoCode, setDemoWmoCode] = useState<number | 'auto'>('auto')
   const [weather, setWeather] = useState<DayWeatherData | null>(null)
 
   useEffect(() => {
@@ -36,11 +33,11 @@ export const VanNienCalendar: React.FC = () => {
   return (
     <div className="vn relative">
       {/* Weather Ambient Overlay: Hiệu ứng Thời tiết Môi trường 60fps toàn màn hình */}
-      <WeatherAmbientOverlay weather={weather} overrideMode={demoWeatherMode} />
+      <WeatherAmbientOverlay weather={weather} overrideWmoCode={demoWmoCode} />
 
       <CalendarHeader
-        demoWeatherMode={demoWeatherMode}
-        onSelectWeatherMode={setDemoWeatherMode}
+        demoWmoCode={demoWmoCode}
+        onSelectWmoCode={setDemoWmoCode}
       />
 
       <main className="vn-main">
