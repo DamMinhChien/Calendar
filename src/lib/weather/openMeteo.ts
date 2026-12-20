@@ -363,7 +363,7 @@ export const WMO_CODE_OVERLAY_MAP: Record<number, WmoOverlayConfig> = {
     mode: 'rain',
     particleCount: 80,
     speedMultiplier: 1.1,
-    dropLength: 14,
+    dropLength: 15,
     isFreezing: true,
     description: 'Mưa băng nhẹ',
   },
@@ -619,6 +619,8 @@ export interface DayWeatherData {
   weatherInfo: WmoWeatherCode
   tempMax: number
   tempMin: number
+  currentTemp?: number // Nhiệt độ thực tế theo giờ hiện tại
+  currentHumidity?: number // Độ ẩm % hiện tại
   apparentTempMax?: number
   apparentTempMin?: number
   precipitationSum: number
@@ -716,6 +718,8 @@ export async function fetchWeatherForDate(
             longitude: lon,
             start_date: dateStr,
             end_date: dateStr,
+            current:
+              'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code',
             daily:
               'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max',
             timezone: 'Asia/Ho_Chi_Minh',
@@ -733,12 +737,23 @@ export async function fetchWeatherForDate(
     const weatherCode = daily.weather_code[0] ?? 0
     const weatherInfo = getWeatherCodeInfo(weatherCode, isEn)
 
+    // Đọc nhiệt độ theo giờ thực tế (nếu là hôm nay hoặc có data.current)
+    let currentTemp: number | undefined
+    let currentHumidity: number | undefined
+
+    if (data.current) {
+      currentTemp = Math.round(data.current.temperature_2m ?? 0)
+      currentHumidity = data.current.relative_humidity_2m
+    }
+
     const result: DayWeatherData = {
       date: dateStr,
       weatherCode,
       weatherInfo,
       tempMax: Math.round(daily.temperature_2m_max[0] ?? 0),
       tempMin: Math.round(daily.temperature_2m_min[0] ?? 0),
+      currentTemp,
+      currentHumidity,
       apparentTempMax: daily.apparent_temperature_max
         ? Math.round(daily.apparent_temperature_max[0])
         : undefined,

@@ -386,10 +386,14 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
                       color: 'var(--darkred)',
                     }}
                   >
-                    {weather.tempMax}°C
+                    {weather.currentTemp !== undefined
+                      ? `${weather.currentTemp}°C`
+                      : `${weather.tempMax}°C`}
                   </div>
                   <div style={{ fontSize: 10.5, color: 'var(--darksub)' }}>
-                    {weather.tempMin}°C
+                    {weather.currentTemp !== undefined
+                      ? `Hiện tại (${weather.tempMin}° - ${weather.tempMax}°C)`
+                      : `${weather.tempMin}°C`}
                   </div>
                 </div>
               </div>
@@ -404,7 +408,10 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
                   color: 'var(--darksub)',
                 }}
               >
-                <span>💧 {weather.precipitationSum} mm</span>
+                {weather.currentHumidity !== undefined && (
+                  <span>💧 {weather.currentHumidity}% độ ẩm</span>
+                )}
+                <span>🌧️ {weather.precipitationSum} mm</span>
                 <span>💨 {weather.windSpeedMax} km/h</span>
                 {weather.apparentTempMax !== undefined && (
                   <span>🌡️ {weather.apparentTempMax}°C</span>

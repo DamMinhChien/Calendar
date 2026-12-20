@@ -134,16 +134,31 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
 
             <div className="text-right shrink-0">
               <div className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400">
-                {weather.tempMax}°C
+                {weather.currentTemp !== undefined
+                  ? `${weather.currentTemp}°C`
+                  : `${weather.tempMax}°C`}
               </div>
               <div className="text-xs font-semibold text-muted-foreground">
-                Thấp nhất: {weather.tempMin}°C
+                {weather.currentTemp !== undefined
+                  ? `Hiện tại (${weather.tempMin}° - ${weather.tempMax}°C)`
+                  : `Thấp nhất: ${weather.tempMin}°C`}
               </div>
             </div>
           </div>
 
           {/* Metrics Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-border/40 text-xs">
+            {weather.currentHumidity !== undefined && (
+              <div className="p-2 rounded-xl bg-background/60 dark:bg-card/60 border border-border/50">
+                <span className="text-muted-foreground block text-[10px] font-semibold uppercase">
+                  Độ ẩm
+                </span>
+                <span className="font-bold text-foreground text-sm">
+                  {weather.currentHumidity}%
+                </span>
+              </div>
+            )}
+
             {weather.apparentTempMax !== undefined && (
               <div className="p-2 rounded-xl bg-background/60 dark:bg-card/60 border border-border/50">
                 <span className="text-muted-foreground block text-[10px] font-semibold uppercase">
@@ -163,17 +178,6 @@ export const WeatherCard: React.FC<WeatherCardProps> = ({
                 {weather.precipitationSum} mm
               </span>
             </div>
-
-            {weather.precipitationProbabilityMax !== undefined && (
-              <div className="p-2 rounded-xl bg-background/60 dark:bg-card/60 border border-border/50">
-                <span className="text-muted-foreground block text-[10px] font-semibold uppercase">
-                  Xác suất mưa
-                </span>
-                <span className="font-bold text-foreground text-sm">
-                  {weather.precipitationProbabilityMax}%
-                </span>
-              </div>
-            )}
 
             <div className="p-2 rounded-xl bg-background/60 dark:bg-card/60 border border-border/50">
               <span className="text-muted-foreground block text-[10px] font-semibold uppercase">
