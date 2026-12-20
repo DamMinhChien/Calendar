@@ -139,23 +139,24 @@ export const DateWeatherDetailModal: React.FC<DateWeatherDetailModalProps> = ({
       <DialogContent className="sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl p-5 sm:p-7 border border-border/80 shadow-2xl bg-card text-card-foreground">
         <DialogHeader className="space-y-1.5 text-left border-b border-border/50 pb-4">
           <div className="flex items-center gap-2">
-            <span className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs px-3 py-0.5 rounded-full font-bold">
+            <span className="bg-[#1f7a4d]/10 text-[#1f7a4d] dark:text-[#8fd5ac] border border-[#1f7a4d]/20 text-xs px-3 py-0.5 rounded-full font-semibold">
               {dayOfWeekName}
             </span>
             {info.isOffDay && (
-              <span className="bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs px-3 py-0.5 rounded-full font-bold">
+              <span className="bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs px-3 py-0.5 rounded-full font-semibold">
                 Nghỉ làm
               </span>
             )}
           </div>
 
-          <DialogTitle className="text-2xl sm:text-3xl font-black text-foreground tracking-tight font-serif">
+          {/* Tiêu đề Ngày Dương Lịch dùng Font Lora Serif đồng bộ với màn hình chính */}
+          <DialogTitle className="vn-serif text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
             {isEn
               ? `Date ${info.solarDay}/${info.solarMonth}/${info.solarYear}`
               : `Ngày ${format(date, 'dd/MM/yyyy')}`}
           </DialogTitle>
 
-          <p className="text-sm font-bold text-emerald-700 dark:text-emerald-300">
+          <p className="text-sm font-semibold text-[#1f7a4d] dark:text-[#8fd5ac]">
             Âm lịch: Ngày {info.lunarDay}/{info.lunarMonth}{' '}
             {info.isLeap ? '(Nhuận)' : ''} • Năm {info.yearCanChi} (
             {info.dayCanChi})
@@ -188,7 +189,7 @@ export const DateWeatherDetailModal: React.FC<DateWeatherDetailModalProps> = ({
 
           {/* Sự kiện & Ngày kỷ niệm */}
           <div className="space-y-3">
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <span className="material-symbols-outlined text-[18px] text-rose-500">
                 stars
               </span>
@@ -207,7 +208,7 @@ export const DateWeatherDetailModal: React.FC<DateWeatherDetailModalProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-extrabold text-sm sm:text-base text-foreground flex items-center gap-1.5">
+                      <span className="font-bold text-sm sm:text-base text-foreground flex items-center gap-1.5">
                         <span className="material-symbols-outlined text-[18px] text-amber-500">
                           {ev.isOffDay ? 'verified' : 'star'}
                         </span>
@@ -222,7 +223,7 @@ export const DateWeatherDetailModal: React.FC<DateWeatherDetailModalProps> = ({
                       </p>
                     )}
 
-                    <div className="mt-2 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                    <div className="mt-2 text-[11px] font-semibold text-[#1f7a4d] dark:text-[#8fd5ac]">
                       {ev.displayDateText}
                     </div>
                   </div>
@@ -238,28 +239,28 @@ export const DateWeatherDetailModal: React.FC<DateWeatherDetailModalProps> = ({
           {/* Thống kê ngày trong năm */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-border/50 text-xs">
             <div className="p-3 rounded-2xl bg-muted/40 border border-border/40">
-              <span className="text-muted-foreground block text-[10px] font-bold uppercase tracking-wider">
+              <span className="text-muted-foreground block text-[10px] font-semibold uppercase tracking-wider">
                 Thứ tự trong năm
               </span>
-              <span className="font-extrabold text-foreground text-sm tabular-nums">
+              <span className="font-bold text-foreground text-sm tabular-nums">
                 Ngày {info.dayOfYear} / {info.totalDaysInYear}
               </span>
             </div>
 
             <div className="p-3 rounded-2xl bg-muted/40 border border-border/40">
-              <span className="text-muted-foreground block text-[10px] font-bold uppercase tracking-wider">
+              <span className="text-muted-foreground block text-[10px] font-semibold uppercase tracking-wider">
                 Số ngày còn lại
               </span>
-              <span className="font-extrabold text-foreground text-sm tabular-nums">
+              <span className="font-bold text-foreground text-sm tabular-nums">
                 Còn {info.daysRemaining} ngày
               </span>
             </div>
 
             <div className="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-muted/40 border border-border/40">
-              <span className="text-muted-foreground block text-[10px] font-bold uppercase tracking-wider">
+              <span className="text-muted-foreground block text-[10px] font-semibold uppercase tracking-wider">
                 Tuần trong năm
               </span>
-              <span className="font-extrabold text-foreground text-sm tabular-nums">
+              <span className="font-bold text-foreground text-sm tabular-nums">
                 Tuần thứ {info.weekOfYear}
               </span>
             </div>
