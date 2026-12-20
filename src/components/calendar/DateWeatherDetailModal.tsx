@@ -12,6 +12,7 @@ import {
 import { useTranslation } from '../../i18n/react'
 import { EventBadge } from './shared/EventBadge'
 import { WeatherCard } from './shared/WeatherCard'
+import { GoogleWeatherWidget } from './shared/GoogleWeatherWidget'
 
 interface DateWeatherDetailModalProps {
   date: Date | null
@@ -175,6 +176,15 @@ export const DateWeatherDetailModal: React.FC<DateWeatherDetailModalProps> = ({
             onDetectGps={handleDetectLocation}
             onRefresh={handleRefreshWeather}
           />
+
+          {/* Biểu đồ Đường 24 Giờ & Dự báo 7 Ngày Kiểu Google Weather */}
+          {weather && (
+            <GoogleWeatherWidget
+              hourlyForecast={weather.hourlyForecast}
+              dailyForecast={weather.dailyForecast}
+              isEn={isEn}
+            />
+          )}
 
           {/* Sự kiện & Ngày kỷ niệm */}
           <div className="space-y-3">

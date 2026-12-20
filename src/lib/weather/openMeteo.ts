@@ -1,5 +1,12 @@
 import ky from 'ky'
-import { format, addDays, startOfDay, isBefore, isAfter } from 'date-fns'
+import {
+  format,
+  addDays,
+  startOfDay,
+  isBefore,
+  isAfter,
+  getDay,
+} from 'date-fns'
 import { toast } from 'sonner'
 
 export interface LocationInfo {
@@ -260,7 +267,7 @@ export const WMO_CODE_OVERLAY_MAP: Record<number, WmoOverlayConfig> = {
     code: 1,
     mode: 'sunny',
     particleCount: 40,
-    speedMultiplier: 0.9,
+    speedMultiplier: 0.8,
     description: 'Ít mây, nắng nhẹ',
   },
   2: {
@@ -363,7 +370,7 @@ export const WMO_CODE_OVERLAY_MAP: Record<number, WmoOverlayConfig> = {
     mode: 'rain',
     particleCount: 80,
     speedMultiplier: 1.1,
-    dropLength: 15,
+    dropLength: 14,
     isFreezing: true,
     description: 'Mưa băng nhẹ',
   },
@@ -613,6 +620,23 @@ export async function searchOpenMeteoLocations(
   }
 }
 
+export interface HourlyWeatherData {
+  timeFormatted: string // "20:00"
+  temp: number
+  precipitation: number
+  windSpeed: number
+  weatherCode: number
+}
+
+export interface DailyForecastData {
+  date: string // YYYY-MM-DD
+  dayName: string // "CN", "Thứ 2", ...
+  weatherCode: number
+  weatherInfo: WmoWeatherCode
+  tempMax: number
+  tempMin: number
+}
+
 export interface DayWeatherData {
   date: string // YYYY-MM-DD
   weatherCode: number
@@ -630,6 +654,8 @@ export interface DayWeatherData {
   uvIndexMax?: number
   isHistorical: boolean
   outOfRangeMessage?: string
+  hourlyForecast?: HourlyWeatherData[] // Dự báo 24 giờ tới (Biểu đồ đường nhiệt độ)
+  dailyForecast?: DailyForecastData[] // Dự báo 7 ngày tiếp theo
 }
 
 // Memory cache to prevent redundant API fetches
@@ -638,6 +664,8 @@ const weatherCache = new Map<string, DayWeatherData>()
 function formatDateToIso(date: Date): string {
   return format(date, 'yyyy-MM-dd')
 }
+
+const ENGLISH_DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 /** Tải dữ liệu thời tiết từ Open-Meteo sử dụng ky HTTP client & date-fns */
 export async function fetchWeatherForDate(
@@ -720,8 +748,10 @@ export async function fetchWeatherForDate(
             end_date: dateStr,
             current:
               'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code',
+            hourly: 'temperature_2m,precipitation,weather_code,wind_speed_10m',
             daily:
               'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max',
+            forecast_days: 7,
             timezone: 'Asia/Ho_Chi_Minh',
           },
         })
@@ -744,6 +774,62 @@ export async function fetchWeatherForDate(
     if (data.current) {
       currentTemp = Math.round(data.current.temperature_2m ?? 0)
       currentHumidity = data.current.relative_humidity_2m
+    }
+
+    // Đọc dự báo 24 giờ tới cho biểu đồ đường (Hourly Forecast)
+    let hourlyForecast: HourlyWeatherData[] | undefined
+    if (data.hourly && data.hourly.time) {
+      const times: string[] = data.hourly.time
+      const temps: number[] = data.hourly.temperature_2m || []
+      const precs: number[] = data.hourly.precipitation || []
+      const winds: number[] = data.hourly.wind_speed_10m || []
+      const codes: number[] = data.hourly.weather_code || []
+
+      const currentHourIso = format(new Date(), "yyyy-MM-dd'T'HH:00")
+      let startIdx = times.findIndex((t) => t.startsWith(currentHourIso))
+      if (startIdx < 0) startIdx = 0
+
+      hourlyForecast = times.slice(startIdx, startIdx + 24).map((t, idx) => {
+        const d = new Date(t)
+        const timeFormatted = format(d, 'HH:00')
+        const realIdx = startIdx + idx
+        return {
+          timeFormatted,
+          temp: Math.round(temps[realIdx] ?? 0),
+          precipitation: Math.round((precs[realIdx] ?? 0) * 10) / 10,
+          windSpeed: Math.round(winds[realIdx] ?? 0),
+          weatherCode: codes[realIdx] ?? 0,
+        }
+      })
+    }
+
+    // Đọc dự báo 7 ngày tiếp theo (7-Day Forecast Cards)
+    let dailyForecast: DailyForecastData[] | undefined
+    if (data.daily && data.daily.time) {
+      const times: string[] = data.daily.time
+      const codes: number[] = data.daily.weather_code || []
+      const maxs: number[] = data.daily.temperature_2m_max || []
+      const mins: number[] = data.daily.temperature_2m_min || []
+
+      dailyForecast = times.slice(0, 7).map((t, idx) => {
+        const d = new Date(t)
+        const dayOfWeek = getDay(d)
+        const dayName = isEn
+          ? ENGLISH_DAYS_SHORT[dayOfWeek]
+          : dayOfWeek === 0
+            ? 'CN'
+            : `Thứ ${dayOfWeek + 1}`
+
+        const code = codes[idx] ?? 0
+        return {
+          date: t,
+          dayName,
+          weatherCode: code,
+          weatherInfo: getWeatherCodeInfo(code, isEn),
+          tempMax: Math.round(maxs[idx] ?? 0),
+          tempMin: Math.round(mins[idx] ?? 0),
+        }
+      })
     }
 
     const result: DayWeatherData = {
@@ -776,6 +862,8 @@ export async function fetchWeatherForDate(
         ? Math.round(daily.uv_index_max[0] * 10) / 10
         : undefined,
       isHistorical,
+      hourlyForecast,
+      dailyForecast,
     }
 
     weatherCache.set(cacheKey, result)
