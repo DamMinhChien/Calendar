@@ -359,46 +359,61 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
+                  gap: 8,
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span
                     className={`material-symbols-outlined ${weather.weatherInfo.colorClass}`}
-                    style={{ fontSize: 26 }}
+                    style={{ fontSize: 32 }}
                   >
                     {weather.weatherInfo.icon}
                   </span>
-                  <span
-                    style={{
-                      fontSize: 13,
-                      fontWeight: 600,
-                      color: 'var(--darkfg)',
-                    }}
-                  >
-                    {weather.weatherInfo.label}
-                  </span>
+                  <div>
+                    <span
+                      style={{
+                        fontSize: 13,
+                        fontWeight: 700,
+                        color: 'var(--darkfg)',
+                        display: 'block',
+                      }}
+                    >
+                      {weather.weatherInfo.label}
+                    </span>
+                  </div>
                 </div>
-                <div style={{ textAlign: 'right' }}>
+
+                {/* Nhiệt độ HIỆN TẠI to nổi bật 28px */}
+                <div style={{ textAlign: 'right', flexShrink: 0 }}>
                   <div
                     style={{
-                      fontSize: 18,
-                      fontWeight: 700,
+                      fontSize: 28,
+                      fontWeight: 800,
                       color: 'var(--darkred)',
+                      lineHeight: 1,
+                      letterSpacing: '-0.02em',
                     }}
                   >
                     {weather.currentTemp !== undefined
                       ? `${weather.currentTemp}°C`
                       : `${weather.tempMax}°C`}
                   </div>
-                  <div style={{ fontSize: 10.5, color: 'var(--darksub)' }}>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: 'var(--darksub)',
+                      marginTop: 2,
+                    }}
+                  >
                     {weather.currentTemp !== undefined
-                      ? `Hiện tại (${weather.tempMin}° - ${weather.tempMax}°C)`
-                      : `${weather.tempMin}°C`}
+                      ? `${weather.tempMin}° - ${weather.tempMax}°C`
+                      : `Thấp nhất ${weather.tempMin}°C`}
                   </div>
                 </div>
               </div>
 
-              {/* Thay thông số phụ bằng Icon + Con số tối giản */}
+              {/* Thông số phụ: Độ ẩm, lượng mưa, sức gió, UV */}
               <div
                 style={{
                   display: 'flex',
@@ -406,6 +421,7 @@ export const DayDetailPanel: React.FC<DayDetailPanelProps> = ({
                   gap: '6px 12px',
                   fontSize: 11,
                   color: 'var(--darksub)',
+                  paddingTop: 4,
                 }}
               >
                 {weather.currentHumidity !== undefined && (
