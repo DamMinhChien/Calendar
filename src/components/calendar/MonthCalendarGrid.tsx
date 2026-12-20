@@ -41,11 +41,25 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
   const [viewYear, setViewYear] = useState(selectedDate.getFullYear())
   const [flipDirection, setFlipDirection] = useState<number>(1)
   const [isAnimating, setIsAnimating] = useState<boolean>(false)
+  const [gridHeight, setGridHeight] = useState<number>(405)
 
   useEffect(() => {
     setViewMonth(selectedDate.getMonth() + 1)
     setViewYear(selectedDate.getFullYear())
   }, [selectedDate])
+
+  // Co giãn chiều cao khung lịch linh hoạt theo độ phân giải màn hình lớn (1080p, 2K, 4K)
+  useEffect(() => {
+    const updateHeight = () => {
+      const w = window.innerWidth
+      if (w >= 1800) setGridHeight(520)
+      else if (w >= 1440) setGridHeight(465)
+      else setGridHeight(405)
+    }
+    updateHeight()
+    window.addEventListener('resize', updateHeight)
+    return () => window.removeEventListener('resize', updateHeight)
+  }, [])
 
   const shiftMonth = (delta: number) => {
     if (isAnimating) return // Chặn click liên tục (debounce/lock) khi animation đang chạy
@@ -263,7 +277,7 @@ export const MonthCalendarGrid: React.FC<MonthCalendarGridProps> = ({
             style={{
               transformStyle: 'preserve-3d',
               gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-              height: 405,
+              height: gridHeight,
             }}
             className="vn-grid relative"
           >

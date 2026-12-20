@@ -72,14 +72,14 @@
   font-feature-settings: "tnum" 1;
 }
 
-/* Header container alignment & max-width 1140px */
+/* Header container alignment & Fluid Max Width Scaling */
 .vn-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 16px 24px;
   padding: 12px 24px;
-  max-width: 1140px;
+  max-width: 1320px;
   width: 100%;
   margin: 0 auto;
 }
@@ -135,20 +135,34 @@
   background: var(--chip);
 }
 
-/* Above-The-Fold Main Layout Optimization - 1140px Max Width */
+/* Fluid Main Layout - Responsive Max Width Breakpoints cho màn hình lớn 2K/4K */
 .vn-main {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 24px;
   padding: 12px 24px 28px;
   align-items: flex-start;
   width: 100%;
-  max-width: 1140px;
+  max-width: 1320px;
   margin: 0 auto;
 }
 
+@media (min-width: 1440px) {
+  .vn-header,
+  .vn-main {
+    max-width: 1520px;
+  }
+}
+
+@media (min-width: 1800px) {
+  .vn-header,
+  .vn-main {
+    max-width: 1720px;
+  }
+}
+
 .vn-left {
-  flex: 999 1 600px;
+  flex: 999 1 680px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -156,12 +170,18 @@
 }
 
 .vn-right {
-  flex: 1 1 320px;
+  flex: 1 1 340px;
   min-width: 0;
-  max-width: 360px;
+  max-width: 380px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+@media (min-width: 1440px) {
+  .vn-right {
+    max-width: 420px;
+  }
 }
 
 /* Perforated edge line separating green top bar from calendar sheet */
@@ -310,7 +330,7 @@
   flex-direction: column;
   gap: 2px;
   height: 100%;
-  padding: 5px 7px;
+  padding: 6px 8px;
   background: var(--surface);
   border-right: 1px solid var(--line2);
   border-bottom: 1px solid var(--line2);
@@ -385,7 +405,7 @@
 
 .vn-num {
   font-family: "Lora", serif;
-  font-size: 20px;
+  font-size: 21px;
   line-height: 1;
   font-weight: 600;
   color: var(--ink);
@@ -584,7 +604,7 @@
   padding-right: 6px;
 }
 
-/* Tối ưu hóa Responsive cho Mobile (Màn hình < 768px & < 640px) */
+/* Tối ưu hóa Responsive cho Mobile (Màn hình < 768px & < 480px) */
 @media (max-width: 768px) {
   .vn-header {
     padding: 10px 14px;
