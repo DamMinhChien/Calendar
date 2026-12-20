@@ -431,7 +431,7 @@ export const WMO_CODE_OVERLAY_MAP: Record<number, WmoOverlayConfig> = {
     code: 82,
     mode: 'rain',
     particleCount: 160,
-    speedMultiplier: 1.9,
+    speedMultiplier: 1.8,
     dropLength: 26,
     description: 'Mưa rào rất to dữ dội',
   },
@@ -739,19 +739,19 @@ export async function fetchWeatherForDate(
         })
         .json<any>()
     } else {
+      const endDate7Str = formatDateToIso(addDays(targetDate, 6))
       data = await ky
         .get('https://api.open-meteo.com/v1/forecast', {
           searchParams: {
             latitude: lat,
             longitude: lon,
             start_date: dateStr,
-            end_date: dateStr,
+            end_date: endDate7Str,
             current:
               'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code',
             hourly: 'temperature_2m,precipitation,weather_code,wind_speed_10m',
             daily:
               'weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,uv_index_max',
-            forecast_days: 7,
             timezone: 'Asia/Ho_Chi_Minh',
           },
         })
