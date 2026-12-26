@@ -1,0 +1,122 @@
+name: App Release
+
+# Đánh tag dạng app-v1.2.3 (hoặc app-v1.2.3-beta.1) là tự build, ký và đăng APK lên GitHub Releases.
+on:
+  push:
+    tags: ["app-v*"]
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  release:
+    name: Build, ký và phát hành
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag phải nằm trên main
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Commit của tag ${GITHUB_REF_NAME} chưa nằm trên main. Merge dev vào main rồi đánh tag từ main."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v3
+
+      - name: Tag phải khớp versionName
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          name=$(grep -E '^android-versionName' gradle/libs.versions.toml | sed -E 's/.*"(.*)".*/\1/')
+          base="${tag#app-v}"
+          if [ "${base%%-*}" != "$name" ]; then
+            echo "::error::Tag $tag không khớp android-versionName=$name trong gradle/libs.versions.toml"
+            exit 1
+          fi
+          echo "version=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Kiểm tra và test
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew detekt :core:testAndroidHostTest :androidApp:testDebugUnitTest && exit 0
+            echo "::warning::Lần $attempt thất bại (có thể do Maven Central giới hạn tốc độ 429), thử lại sau $((attempt * 30))s"
+            sleep $((attempt * 30))
+          done
+          exit 1
+
+      - name: Giải mã keystore từ secret
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Thiếu secret KEYSTORE_BASE64 (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+          mkdir -p keystore
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore/calendar-release.jks
+
+      - name: Build APK release đã ký
+        env:
+          KEYSTORE_FILE: keystore/calendar-release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew :androidApp:assembleRelease && exit 0
+            echo "::warning::Lần $attempt thất bại (có thể do Maven Central giới hạn tốc độ 429), thử lại sau $((attempt * 30))s"
+            sleep $((attempt * 30))
+          done
+          exit 1
+
+      - name: Đặt tên APK và tạo mã băm SHA-256
+        id: apk
+        run: |
+          src=$(ls androidApp/build/outputs/apk/release/*.apk | head -n 1)
+          out="calendar-${{ steps.version.outputs.version }}.apk"
+          cp "$src" "$out"
+          sha256sum "$out" > "$out.sha256"
+          echo "file=$out" >> "$GITHUB_OUTPUT"
+
+      - name: Tạo hoặc cập nhật GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=""
+          case "${GITHUB_REF_NAME}" in *-*) flags="--prerelease" ;; esac
+          key="whats_new_$(echo "${GITHUB_REF_NAME#app-v}" | tr . _)_"
+          res=shared/src/commonMain/composeResources
+          : > release-notes.md
+          for dir in values values-en; do
+            sed -n "s|.*name=\"${key}[0-9]*\">\(.*\)</string>.*|- \1|p" "$res/$dir/whats_new.xml" >> release-notes.md
+            echo >> release-notes.md
+          done
+          notesFlag=""
+          if grep -q '^- ' release-notes.md; then notesFlag="--notes-file release-notes.md"; fi
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" \
+              "${{ steps.apk.outputs.file }}" "${{ steps.apk.outputs.file }}.sha256" \
+              --clobber
+            gh release edit "${GITHUB_REF_NAME}" \
+              --title "Calendar ${GITHUB_REF_NAME}" \
+              $notesFlag
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              "${{ steps.apk.outputs.file }}" "${{ steps.apk.outputs.file }}.sha256" \
+              --title "Calendar ${GITHUB_REF_NAME}" \
+              $notesFlag --generate-notes --latest=false $flags
+          fi

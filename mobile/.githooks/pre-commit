@@ -1,0 +1,7 @@
+#!/bin/sh
+# Chạy detekt trước khi commit nếu có file Kotlin hoặc cấu hình detekt trong mobile/ thay đổi.
+# Bật một lần: git config core.hooksPath mobile/.githooks
+CHANGED=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^mobile/(.*\.(kt|kts)$|config/detekt/|gradle/libs.versions.toml$)')
+[ -z "$CHANGED" ] && exit 0
+echo "pre-commit: chạy detekt..."
+cd "$(git rev-parse --show-toplevel)/mobile" && ./gradlew detekt -q --console=plain || { echo "detekt có vi phạm. Sửa rồi commit lại (xem mobile/build/reports/detekt/detekt.html)."; exit 1; }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_settings">Cài đặt</string>
+    <string name="settings_section_update">Cập nhật</string>
+    <string name="settings_version">Phiên bản %1$s</string>
+    <string name="settings_checking">Đang kiểm tra…</string>
+    <string name="settings_up_to_date">Đã mới nhất</string>
+    <string name="settings_check_failed">Lỗi, thử lại</string>
+    <string name="settings_check_update">Kiểm tra cập nhật</string>
+    <string name="settings_auto_check">Tự kiểm tra khi mở ứng dụng</string>
+    <string name="settings_notify_update">Thông báo khi có bản mới</string>
+    <string name="settings_section_support">Hỗ trợ</string>
+    <string name="settings_source_code">Mã nguồn trên GitHub</string>
+    <string name="update_title">Có phiên bản mới %1$s</string>
+    <string name="update_download">Tải về</string>
+    <string name="update_later">Để sau</string>
+    <string name="update_default_notes">Bản cập nhật mới đã sẵn sàng trên GitHub.</string>
+    <string name="update_whats_new">Có gì mới</string>
+    <string name="toggle_to_dark">Chuyển sang giao diện tối</string>
+    <string name="toggle_to_light">Chuyển sang giao diện sáng</string>
+    <string name="nav_calendar">Lịch</string>
+    <string name="home_title">Lịch</string>
+    <string name="home_placeholder">Tính năng lịch đang được xây dựng.</string>
+</resources>

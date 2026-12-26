@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="whats_new_eyebrow">CÓ GÌ MỚI</string>
+    <string name="whats_new_title">Những thay đổi</string>
+    <string name="whats_new_highlights">ĐIỂM NỔI BẬT</string>
+    <string name="whats_new_close">Đã hiểu</string>
+
+    <string name="whats_new_tag_new">MỚI</string>
+    <string name="whats_new_tag_tweak">CHỈNH</string>
+    <string name="whats_new_tag_fix">SỬA</string>
+
+    <string name="whats_new_chip_new">%1$d mới</string>
+    <string name="whats_new_chip_tweak">%1$d chỉnh</string>
+    <string name="whats_new_chip_fix">%1$d sửa</string>
+
+    <string name="whats_new_0_1_0_1">Bản khung đầu tiên của app Lịch.</string>
+</resources>

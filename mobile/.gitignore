@@ -1,0 +1,65 @@
+# ==========================================
+# Kotlin Multiplatform & Gradle Build
+# ==========================================
+.gradle/
+.kotlin/
+build/
+**/build/
+
+# Local configuration & Secrets
+local.properties
+
+# Android Studio & Native builds
+.externalNativeBuild/
+.cxx/
+captures/
+*.apk
+*.aab
+*.hprof
+
+# IDE
+*.iml
+.idea/
+
+# ==========================================
+# iOS & Xcode (iosApp)
+# ==========================================
+xcuserdata/
+DerivedData/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+**/xcshareddata/WorkspaceSettings.xcsettings
+
+# Project Xcode do XcodeGen sinh từ iosApp/project.yml (chạy `xcodegen` trên Mac)
+iosApp/*.xcodeproj/
+iosApp/*.xcworkspace/
+
+# Swift Package Manager & CocoaPods
+.swiftpm/
+Pods/
+
+# Whitelist Xcode essential files
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+
+# ==========================================
+# Node / Misc Dependencies
+# ==========================================
+node_modules/
+.DS_Store
+
+# ==========================================
+# Bí mật ký app: tuyệt đối không commit (mật khẩu nằm trong .env, mẫu ở .env.example)
+# ==========================================
+.env
+*.jks
+*.keystore
+keystore/
+keystore.properties
+
+
+# Cho phép file mẫu dù .gitignore ở gốc repo bỏ qua .env*
+!.env.example
