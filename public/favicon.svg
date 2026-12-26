@@ -1,4 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <polyline points="4 17 10 11 4 5"></polyline>
-  <line x1="12" y1="19" x2="20" y2="19"></line>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">
+  <circle cx="54" cy="54" r="36" fill="#3F4FD8"/>
+  <path fill="#fff" d="M34,38h40a4,4 0 0 1 4,4v30a4,4 0 0 1 -4,4h-40a4,4 0 0 1 -4,-4v-30a4,4 0 0 1 4,-4z"/>
+  <path fill="#3F4FD8" d="M30,46h48v2.5h-48zM41.0,30.5h0.0a3.5,3.5 0 0 1 3.5,3.5v7.0a3.5,3.5 0 0 1 -3.5,3.5h-0.0a3.5,3.5 0 0 1 -3.5,-3.5v-7.0a3.5,3.5 0 0 1 3.5,-3.5zM56.0,30.5h0.0a3.5,3.5 0 0 1 3.5,3.5v7.0a3.5,3.5 0 0 1 -3.5,3.5h-0.0a3.5,3.5 0 0 1 -3.5,-3.5v-7.0a3.5,3.5 0 0 1 3.5,-3.5z"/>
+  <path fill="#fff" d="M41,32h0a2,2 0 0 1 2,2v7a2,2 0 0 1 -2,2h-0a2,2 0 0 1 -2,-2v-7a2,2 0 0 1 2,-2zM56,32h0a2,2 0 0 1 2,2v7a2,2 0 0 1 -2,2h-0a2,2 0 0 1 -2,-2v-7a2,2 0 0 1 2,-2z"/>
+  <path fill="#3F4FD8" d="M36,53h6v5h-6zM45,53h6v5h-6zM54,53h6v5h-6zM63,53h6v5h-6zM36,61h6v5h-6zM45,61h6v5h-6zM54,61h6v5h-6zM63,61h6v5h-6zM36,68h6v5h-6zM45,68h6v5h-6zM54,68h6v5h-6z"/>
+  <g transform="rotate(16 72 38)">
+    <path fill="#3F4FD8" stroke="#3F4FD8" stroke-width="2.8" stroke-linejoin="round" d="M72,21 L75,28.5 L81.5,27.5 L78.8,33.5 L86.5,36.5 L80.5,41 L82.2,46 L73,44 L73,53.5 L71,53.5 L71,44 L61.8,46 L63.5,41 L57.5,36.5 L65.2,33.5 L62.5,27.5 L69,28.5 Z"/>
+    <clipPath id="leaf"><path d="M72,21 L75,28.5 L81.5,27.5 L78.8,33.5 L86.5,36.5 L80.5,41 L82.2,46 L73,44 L73,53.5 L71,53.5 L71,44 L61.8,46 L63.5,41 L57.5,36.5 L65.2,33.5 L62.5,27.5 L69,28.5 Z"/></clipPath>
+    <g clip-path="url(#leaf)"><path fill="#9E948E" d="M56,20 L68,20 L66,55 L56,55 Z"/><path fill="#E39D2B" d="M68,20 L76.5,20 L75,55 L66,55 Z"/><path fill="#D9533F" d="M76.5,20 L88,20 L88,55 L75,55 Z"/></g>
+  </g>
 </svg>

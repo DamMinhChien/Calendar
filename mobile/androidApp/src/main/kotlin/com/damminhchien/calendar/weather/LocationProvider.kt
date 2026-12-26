@@ -13,7 +13,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 private const val TAG = "LocationProvider"
-private const val TIMEOUT_MILLIS = 15_000L
+private const val TIMEOUT_MILLIS = 8_000L
 
 /** Vị trí gần đúng hiện tại bằng LocationManager của hệ thống (không cần Google Play Services). */
 class LocationProvider(private val context: Context) {
@@ -21,11 +21,12 @@ class LocationProvider(private val context: Context) {
     @SuppressLint("MissingPermission")
     suspend fun current(): Coordinates? {
         val manager = context.getSystemService(LocationManager::class.java) ?: return null
-        val provider = providers().firstOrNull { it in manager.getProviders(true) } ?: return null
+        val enabled = manager.getProviders(true)
         return try {
-            val location = withTimeoutOrNull(TIMEOUT_MILLIS) { request(manager, provider) }
-                ?: manager.getLastKnownLocation(provider)
-            location?.let { Coordinates(it.latitude, it.longitude) }
+            // Thử lần lượt: có máy bật bộ định vị nhưng bộ đó không trả được vị trí.
+            providers().filter { it in enabled }.firstNotNullOfOrNull { provider ->
+                withTimeoutOrNull(TIMEOUT_MILLIS) { request(manager, provider) } ?: manager.getLastKnownLocation(provider)
+            }?.let { Coordinates(it.latitude, it.longitude) }
         } catch (e: SecurityException) {
             Log.w(TAG, "Không được phép lấy vị trí", e)
             null

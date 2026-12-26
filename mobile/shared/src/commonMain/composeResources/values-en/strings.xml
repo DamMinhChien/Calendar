@@ -28,8 +28,8 @@
     <string name="weather_failed">Could not load the weather. Check your connection and reload.</string>
     <string name="weather_reload">Reload</string>
     <string name="weather_source">Data: Open-Meteo.com</string>
-    <string name="weather_details">Feels like %1$d°C · High %2$d° · Low %3$d°\nHumidity %4$d%% · Wind %5$d km/h</string>
-    <string name="weather_rain_chance">Chance of rain today %1$d%%</string>
+    <string name="weather_details">Feels like %1$d°C · High %2$d° · Low %3$d°\nHumidity %4$d% · Wind %5$d km/h</string>
+    <string name="weather_rain_chance">Chance of rain today %1$d%</string>
     <string name="weather_clear">Clear</string>
     <string name="weather_partly_cloudy">Partly cloudy</string>
     <string name="weather_cloudy">Cloudy</string>

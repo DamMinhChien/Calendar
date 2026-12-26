@@ -28,8 +28,8 @@
     <string name="weather_failed">Không tải được thời tiết. Kiểm tra mạng rồi tải lại.</string>
     <string name="weather_reload">Tải lại</string>
     <string name="weather_source">Dữ liệu: Open-Meteo.com</string>
-    <string name="weather_details">Cảm giác như %1$d°C · Cao %2$d° · Thấp %3$d°\nĐộ ẩm %4$d%% · Gió %5$d km/h</string>
-    <string name="weather_rain_chance">Khả năng mưa hôm nay %1$d%%</string>
+    <string name="weather_details">Cảm giác như %1$d°C · Cao %2$d° · Thấp %3$d°\nĐộ ẩm %4$d% · Gió %5$d km/h</string>
+    <string name="weather_rain_chance">Khả năng mưa hôm nay %1$d%</string>
     <string name="weather_clear">Trời quang</string>
     <string name="weather_partly_cloudy">Ít mây</string>
     <string name="weather_cloudy">Nhiều mây</string>
