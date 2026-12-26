@@ -101,6 +101,9 @@ ktlint:
 
 # Luật Compose (compose-rules)
 Compose:
+  CompositionLocalAllowlist:
+    active: true
+    allowedCompositionLocals: LocalAppActions,LocalAppDark
   ModifierMissing:
     active: true
   StateParam:

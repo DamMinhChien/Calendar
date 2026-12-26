@@ -25,9 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import com.damminhchien.calendar.ui.ControlSize
-import com.damminhchien.calendar.ui.Corner
-import com.damminhchien.calendar.ui.Spacing
 import calendar.shared.generated.resources.Res
 import calendar.shared.generated.resources.whats_new_chip_fix
 import calendar.shared.generated.resources.whats_new_chip_new
@@ -39,6 +36,9 @@ import calendar.shared.generated.resources.whats_new_tag_fix
 import calendar.shared.generated.resources.whats_new_tag_new
 import calendar.shared.generated.resources.whats_new_tag_tweak
 import calendar.shared.generated.resources.whats_new_title
+import com.damminhchien.calendar.ui.ControlSize
+import com.damminhchien.calendar.ui.Corner
+import com.damminhchien.calendar.ui.Spacing
 import org.jetbrains.compose.resources.stringResource
 
 /** Hiện ghi chú của [version]; bản không có ghi chú thì tự đóng, không làm phiền người dùng. */

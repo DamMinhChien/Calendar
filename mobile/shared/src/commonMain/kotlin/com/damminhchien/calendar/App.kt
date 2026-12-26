@@ -21,7 +21,7 @@ import org.koin.compose.koinInject
 
 /** Gốc giao diện app. */
 @Composable
-fun App(appActions: AppActions = AppActions()) {
+fun App(modifier: Modifier = Modifier, appActions: AppActions = AppActions()) {
     val store = koinInject<SettingsStore>()
     val dark = when (store.settings.collectAsState().value.appDarkMode) {
         "dark" -> true
@@ -29,7 +29,7 @@ fun App(appActions: AppActions = AppActions()) {
         else -> isSystemInDarkTheme()
     }
     MaterialTheme(colorScheme = if (dark) AppDarkColors else AppLightColors) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             CompositionLocalProvider(LocalAppActions provides appActions, LocalAppDark provides dark) {
                 AppScaffold()
                 appActions.availableUpdate?.let { UpdateDialog(it, appActions.openUrl, appActions.onDismissUpdate) }

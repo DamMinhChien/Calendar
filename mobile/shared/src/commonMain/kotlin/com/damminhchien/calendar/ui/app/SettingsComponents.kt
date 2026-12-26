@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,17 +70,6 @@ internal fun Group(title: String) {
     )
 }
 
-/** Chú thích nhỏ ngay dưới một thẻ. */
-@Composable
-internal fun CardHint(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 36.dp, end = 36.dp, top = Spacing.md),
-    )
-}
-
 /** Các mục của một thẻ; [SettingsCard] vẽ vạch ngăn giữa các mục. */
 internal class CardItems {
     val list = mutableListOf<@Composable () -> Unit>()
@@ -136,44 +123,15 @@ internal fun RowIcon(icon: ImageVector) {
     }
 }
 
-/** Dòng có tiêu đề (và giá trị bên phải) với phần điều khiển (chip, thanh trượt, ô chọn) nằm bên dưới. */
 @Composable
-internal fun BlockRow(
-    icon: ImageVector,
-    title: String,
-    value: String? = null,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.xl, vertical = Spacing.lg)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RowIcon(icon)
-            Text(title, modifier = Modifier.weight(1f).padding(start = Spacing.xl))
-            if (value != null) Text(value, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Column(Modifier.padding(top = Spacing.md)) { content() }
-    }
-}
-
-@Composable
-internal fun SwitchRow(icon: ImageVector, label: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
+internal fun SwitchRow(icon: ImageVector, label: String, checked: Boolean, onCheck: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable { onChecked(!checked) }
+        Modifier.fillMaxWidth().clickable { onCheck(!checked) }
             .padding(horizontal = Spacing.xl, vertical = Spacing.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RowIcon(icon)
         Text(label, modifier = Modifier.weight(1f).padding(horizontal = Spacing.xl))
-        Switch(checked = checked, onCheckedChange = onChecked)
-    }
-}
-
-@Composable
-internal fun CheckboxRow(label: String, checked: Boolean, enabled: Boolean, onChecked: (Boolean) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(enabled = enabled) { onChecked(!checked) },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Checkbox(checked = checked, onCheckedChange = onChecked, enabled = enabled)
-        Text(label, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckChange = onCheck)
     }
 }

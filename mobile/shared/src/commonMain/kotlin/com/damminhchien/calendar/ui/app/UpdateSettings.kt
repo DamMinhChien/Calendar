@@ -10,9 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import com.damminhchien.calendar.settings.AppSettings
-import com.damminhchien.calendar.update.ReleaseInfo
-import com.damminhchien.calendar.update.UpdateResult
 import calendar.shared.generated.resources.Res
 import calendar.shared.generated.resources.settings_auto_check
 import calendar.shared.generated.resources.settings_check_failed
@@ -22,6 +19,9 @@ import calendar.shared.generated.resources.settings_notify_update
 import calendar.shared.generated.resources.settings_section_update
 import calendar.shared.generated.resources.settings_up_to_date
 import calendar.shared.generated.resources.settings_version
+import com.damminhchien.calendar.settings.AppSettings
+import com.damminhchien.calendar.update.ReleaseInfo
+import com.damminhchien.calendar.update.UpdateResult
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 

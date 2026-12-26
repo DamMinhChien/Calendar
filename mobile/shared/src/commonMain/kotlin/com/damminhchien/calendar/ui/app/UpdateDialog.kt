@@ -12,13 +12,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.damminhchien.calendar.update.ReleaseInfo
 import calendar.shared.generated.resources.Res
 import calendar.shared.generated.resources.update_default_notes
 import calendar.shared.generated.resources.update_download
 import calendar.shared.generated.resources.update_later
 import calendar.shared.generated.resources.update_title
 import calendar.shared.generated.resources.update_whats_new
+import com.damminhchien.calendar.update.ReleaseInfo
 import org.jetbrains.compose.resources.stringResource
 
 private val NOTES_MAX_HEIGHT = 280.dp

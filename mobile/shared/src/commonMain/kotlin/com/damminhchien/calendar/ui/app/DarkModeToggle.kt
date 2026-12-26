@@ -15,10 +15,10 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import com.damminhchien.calendar.settings.SettingsStore
 import calendar.shared.generated.resources.Res
 import calendar.shared.generated.resources.toggle_to_dark
 import calendar.shared.generated.resources.toggle_to_light
+import com.damminhchien.calendar.settings.SettingsStore
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
