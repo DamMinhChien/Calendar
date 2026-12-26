@@ -24,12 +24,13 @@ dist-ssr
 *.sw?
 
 # Agents
-.agents
+.claude/settings.local.json
+.mcp.json
+apm_modules/
 
 # Astro
 .astro
 .env
-.claude/
 .astro/
 
 .vercel

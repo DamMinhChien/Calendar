@@ -118,5 +118,5 @@ jobs:
             gh release create "${GITHUB_REF_NAME}" \
               "${{ steps.apk.outputs.file }}" "${{ steps.apk.outputs.file }}.sha256" \
               --title "Calendar ${GITHUB_REF_NAME}" \
-              $notesFlag --generate-notes --latest=false $flags
+              $notesFlag --generate-notes $flags
           fi

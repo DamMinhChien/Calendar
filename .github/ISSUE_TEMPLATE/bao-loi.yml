@@ -1,0 +1,45 @@
+name: Bug report
+description: Wrong dates or weather, crashes, broken UI...
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Bugs often depend on the device, so the more specific you are, the easier it is to reproduce.
+        **Do not paste sensitive content** (passwords, your address) here.
+  - type: input
+    id: app-version
+    attributes:
+      label: Calendar version
+      description: In the app, go to Settings, Check for updates, and look at the "Version" line.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "Xiaomi Redmi Note 12, Android 14 (MIUI 15)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you tapped, in what order.
+      placeholder: |
+        1. Open ...
+        2. Tap "..."
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots and other notes

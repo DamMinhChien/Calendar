@@ -10,6 +10,12 @@
     "includes": [
       "**",
       "!**/node_modules",
+      "!.apm",
+      "!.claude",
+      "!.agents",
+      "!.codex",
+      "!mobile",
+      "!site",
       "!**/dist",
       "!**/tsconfig.json",
       "!**/tsconfig.app.json",
