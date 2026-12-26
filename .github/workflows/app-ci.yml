@@ -2,10 +2,10 @@ name: App CI
 
 on:
   push:
-    branches: [main, dev, mobile-app]
+    branches: [main, dev]
     paths: ["mobile/**", ".github/workflows/app-ci.yml"]
   pull_request:
-    branches: [main, dev, mobile-app]
+    branches: [main, dev]
     paths: ["mobile/**", ".github/workflows/app-ci.yml"]
 
 concurrency:
