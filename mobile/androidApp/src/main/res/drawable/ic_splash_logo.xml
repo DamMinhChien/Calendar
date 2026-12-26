@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icon tạm: tờ lịch đơn giản. -->
+<!-- Icon Lịch: cuốn lịch và lá phong, cùng kiểu với Keyboard. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FF1B8A6B" android:pathData="M34,36h40a4,4 0,0 1,4 4v34a4,4 0,0 1,-4 4h-40a4,4 0,0 1,-4 -4v-34a4,4 0,0 1,4 -4z" />
-    <path android:fillColor="#FFF7F7FB" android:pathData="M30,44h48v6h-48z" />
-    <path android:fillColor="#FF1B8A6B" android:pathData="M40,30h5v10h-5zM63,30h5v10h-5z" />
-    <path android:fillColor="#FFF7F7FB" android:pathData="M39,57h8v7h-8zM50,57h8v7h-8zM61,57h8v7h-8zM39,67h8v7h-8zM50,67h8v7h-8z" />
+    <path android:fillColor="#3F4FD8" android:pathData="M54,18a36,36 0 1 1 0,72a36,36 0 1 1 0,-72z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M34,38h40a4,4 0 0 1 4,4v30a4,4 0 0 1 -4,4h-40a4,4 0 0 1 -4,-4v-30a4,4 0 0 1 4,-4z" />
+    <path android:fillColor="#3F4FD8" android:pathData="M30,46h48v2.5h-48zM41.0,30.5h0.0a3.5,3.5 0 0 1 3.5,3.5v7.0a3.5,3.5 0 0 1 -3.5,3.5h-0.0a3.5,3.5 0 0 1 -3.5,-3.5v-7.0a3.5,3.5 0 0 1 3.5,-3.5zM56.0,30.5h0.0a3.5,3.5 0 0 1 3.5,3.5v7.0a3.5,3.5 0 0 1 -3.5,3.5h-0.0a3.5,3.5 0 0 1 -3.5,-3.5v-7.0a3.5,3.5 0 0 1 3.5,-3.5z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M41,32h0a2,2 0 0 1 2,2v7a2,2 0 0 1 -2,2h-0a2,2 0 0 1 -2,-2v-7a2,2 0 0 1 2,-2zM56,32h0a2,2 0 0 1 2,2v7a2,2 0 0 1 -2,2h-0a2,2 0 0 1 -2,-2v-7a2,2 0 0 1 2,-2z" />
+    <path android:fillColor="#3F4FD8" android:pathData="M36,53h6v5h-6zM45,53h6v5h-6zM54,53h6v5h-6zM63,53h6v5h-6zM36,61h6v5h-6zM45,61h6v5h-6zM54,61h6v5h-6zM63,61h6v5h-6zM36,68h6v5h-6zM45,68h6v5h-6zM54,68h6v5h-6z" />
+    <group android:pivotX="72" android:pivotY="38" android:rotation="16">
+        <path android:fillColor="#3F4FD8" android:strokeColor="#3F4FD8" android:strokeWidth="2.8" android:strokeLineJoin="round" android:pathData="M72,21 L75,28.5 L81.5,27.5 L78.8,33.5 L86.5,36.5 L80.5,41 L82.2,46 L73,44 L73,53.5 L71,53.5 L71,44 L61.8,46 L63.5,41 L57.5,36.5 L65.2,33.5 L62.5,27.5 L69,28.5 Z" />
+        <clip-path android:pathData="M72,21 L75,28.5 L81.5,27.5 L78.8,33.5 L86.5,36.5 L80.5,41 L82.2,46 L73,44 L73,53.5 L71,53.5 L71,44 L61.8,46 L63.5,41 L57.5,36.5 L65.2,33.5 L62.5,27.5 L69,28.5 Z" />
+        <path android:fillColor="#9E948E" android:pathData="M56,20 L68,20 L66,55 L56,55 Z" />
+        <path android:fillColor="#E39D2B" android:pathData="M68,20 L76.5,20 L75,55 L66,55 Z" />
+        <path android:fillColor="#D9533F" android:pathData="M76.5,20 L88,20 L88,55 L75,55 Z" />
+    </group>
 </vector>

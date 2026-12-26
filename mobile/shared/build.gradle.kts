@@ -43,6 +43,8 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             api(project(":core"))
+            implementation(libs.kizitonwose.calendar)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.koin.compose)
             implementation(libs.voyager.navigator)
             implementation(libs.voyager.tab.navigator)

@@ -1,10 +1,10 @@
 # Calendar cho Android và iOS
 
-Khung app (chưa có tính năng lịch), dựng từ bộ khung của [Keyboard](https://github.com/DamMinhChien/Keyboard): Kotlin Multiplatform, Compose (Android), SwiftUI (iOS), Koin. Bản web ở thư mục gốc repo, không liên quan.
+App lịch và thời tiết, dựng từ bộ khung của [Keyboard](https://github.com/DamMinhChien/Keyboard): Kotlin Multiplatform, Compose (Android), SwiftUI (iOS), Koin. Bản web ở thư mục gốc repo, không liên quan.
 
 | Thư mục | Nội dung |
 | --- | --- |
-| `core/` | Lõi dùng chung: cài đặt, kiểm tra cập nhật |
+| `core/` | Lõi dùng chung: âm lịch, thời tiết (Open-Meteo), cài đặt, kiểm tra cập nhật |
 | `shared/` | Giao diện Compose |
 | `androidApp/` | App Android |
 | `iosApp/` | App iOS (XcodeGen) |

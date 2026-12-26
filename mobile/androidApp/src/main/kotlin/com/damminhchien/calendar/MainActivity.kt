@@ -1,10 +1,15 @@
 package com.damminhchien.calendar
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,6 +22,8 @@ import com.damminhchien.calendar.update.ReleaseInfo
 import com.damminhchien.calendar.update.UpdateChecker
 import com.damminhchien.calendar.update.UpdateNotificationSync
 import com.damminhchien.calendar.update.UpdateResult
+import com.damminhchien.calendar.weather.LocationProvider
+import com.damminhchien.calendar.weather.fetchWeather
 import com.damminhchien.calendar.whatsnew.WhatsNewStore
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
@@ -27,6 +34,18 @@ class MainActivity : ComponentActivity() {
     private val updateChecker by lazy { UpdateChecker(appVersion) }
     private val appVersion: String
         get() = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+
+    private var locationGranted by mutableStateOf(false)
+    private val locationProvider by lazy { LocationProvider(applicationContext) }
+
+    /** true khi người dùng vừa bấm "Cho phép": bị hệ thống chặn hỏi lại thì mở cài đặt ứng dụng. */
+    private var askedByUser = false
+    private val locationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        locationGranted = granted
+        val blocked = !granted && !shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (blocked && askedByUser) openAppSettings()
+        askedByUser = false
+    }
 
     private val updateNotifications = UpdateNotificationSync(this)
 
@@ -40,7 +59,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         whatsNewVersion = appVersion.takeIf { whatsNewStore.shouldShow(it) }
         val store = get<SettingsStore>()
+        locationGranted = hasLocationPermission()
         if (savedInstanceState == null) {
+            if (!locationGranted) locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             handleIntent(intent)
             if (store.settings.value.autoCheckUpdate) checkUpdateNow()
         }
@@ -49,6 +70,13 @@ class MainActivity : ComponentActivity() {
             App(
                 appActions = AppActions(
                     appVersion = appVersion,
+                    locationGranted = locationGranted,
+                    onRequestLocation = {
+                        askedByUser = true
+                        locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    },
+                    currentLocation = { locationProvider.current() },
+                    loadWeather = { place -> fetchWeather(place) },
                     checkUpdate = { updateChecker.check() },
                     availableUpdate = availableUpdate,
                     onDismissUpdate = { availableUpdate = null },
@@ -61,6 +89,18 @@ class MainActivity : ComponentActivity() {
                 ),
             )
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        locationGranted = hasLocationPermission()
+    }
+
+    private fun hasLocationPermission(): Boolean =
+        checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun openAppSettings() {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
     }
 
     override fun onNewIntent(intent: Intent) {

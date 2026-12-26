@@ -13,5 +13,5 @@
     <string name="whats_new_chip_tweak">%1$d tweaks</string>
     <string name="whats_new_chip_fix">%1$d fixed</string>
 
-    <string name="whats_new_0_1_0_1">First skeleton of the Calendar app.</string>
+    <string name="whats_new_0_1_0_1">Weather where you are and back home, and a calendar with lunar dates.</string>
 </resources>

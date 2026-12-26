@@ -6,6 +6,9 @@
     <!-- Chỉ để báo có bản mới khi người dùng bật "Thông báo khi có bản mới" trong Cài đặt. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Vị trí gần đúng, chỉ để hỏi thời tiết nơi đang đứng. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
         android:name=".CalendarApplication"
         android:allowBackup="true"

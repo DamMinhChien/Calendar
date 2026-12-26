@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icon tạm: tờ lịch đơn giản. -->
+<!-- Biểu tượng đơn sắc cho Android 13+ (icon theo chủ đề màu). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M34,36h40a4,4 0,0 1,4 4v34a4,4 0,0 1,-4 4h-40a4,4 0,0 1,-4 -4v-34a4,4 0,0 1,4 -4z" />
-    <path android:fillColor="#55FFFFFF" android:pathData="M30,44h48v6h-48z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M40,30h5v10h-5zM63,30h5v10h-5z" />
-    <path android:fillColor="#55FFFFFF" android:pathData="M39,57h8v7h-8zM50,57h8v7h-8zM61,57h8v7h-8zM39,67h8v7h-8zM50,67h8v7h-8z" />
+    <path android:fillColor="#000000" android:fillType="evenOdd" android:pathData="M34,38h40a4,4 0 0 1 4,4v30a4,4 0 0 1 -4,4h-40a4,4 0 0 1 -4,-4v-30a4,4 0 0 1 4,-4zM30,46h48v2.5h-48zM36,53h6v5h-6zM45,53h6v5h-6zM54,53h6v5h-6zM63,53h6v5h-6zM36,61h6v5h-6zM45,61h6v5h-6zM54,61h6v5h-6zM63,61h6v5h-6zM36,68h6v5h-6zM45,68h6v5h-6zM54,68h6v5h-6z" />
+    <path android:fillColor="#000000" android:pathData="M41,32h0a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-0a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2zM56,32h0a2,2 0 0 1 2,2v2a2,2 0 0 1 -2,2h-0a2,2 0 0 1 -2,-2v-2a2,2 0 0 1 2,-2z" />
 </vector>
