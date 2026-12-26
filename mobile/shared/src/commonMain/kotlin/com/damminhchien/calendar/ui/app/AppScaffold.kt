@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -27,20 +28,34 @@ import cafe.adriel.voyager.navigator.tab.TabOptions
 import calendar.shared.generated.resources.Res
 import calendar.shared.generated.resources.nav_calendar
 import calendar.shared.generated.resources.nav_settings
+import calendar.shared.generated.resources.nav_weather
 import com.damminhchien.calendar.settings.SettingsStore
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-private object CalendarTab : Tab {
+private object WeatherTab : Tab {
     override val options: TabOptions
         @Composable get() {
-            val title = stringResource(Res.string.nav_calendar)
+            val title = stringResource(Res.string.nav_weather)
             return remember(title) { TabOptions(0u, title) }
         }
 
     @Composable
     override fun Content() {
-        HomeScreen()
+        WeatherScreen()
+    }
+}
+
+private object CalendarTab : Tab {
+    override val options: TabOptions
+        @Composable get() {
+            val title = stringResource(Res.string.nav_calendar)
+            return remember(title) { TabOptions(1u, title) }
+        }
+
+    @Composable
+    override fun Content() {
+        CalendarScreen()
     }
 }
 
@@ -48,7 +63,7 @@ private object SettingsTab : Tab {
     override val options: TabOptions
         @Composable get() {
             val title = stringResource(Res.string.nav_settings)
-            return remember(title) { TabOptions(1u, title) }
+            return remember(title) { TabOptions(2u, title) }
         }
 
     @Composable
@@ -61,13 +76,14 @@ private object SettingsTab : Tab {
 
 @Composable
 internal fun AppScaffold() {
-    TabNavigator(CalendarTab) {
+    TabNavigator(WeatherTab) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             // Mỗi màn tự chừa thanh trạng thái, thanh dưới tự chừa thanh điều hướng.
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
                 NavigationBar {
+                    TabItem(WeatherTab, Icons.Outlined.WbSunny)
                     TabItem(CalendarTab, Icons.Outlined.CalendarMonth)
                     TabItem(SettingsTab, Icons.Outlined.Settings)
                 }

@@ -19,6 +19,39 @@
     <string name="toggle_to_dark">Switch to dark theme</string>
     <string name="toggle_to_light">Switch to light theme</string>
     <string name="nav_calendar">Calendar</string>
-    <string name="home_title">Calendar</string>
-    <string name="home_placeholder">Calendar features are on the way.</string>
+    <string name="nav_weather">Weather</string>
+    <string name="weather_here">Where you are</string>
+    <string name="weather_home">Home: Cường Lợi, Thái Nguyên</string>
+    <string name="weather_allow">Allow location</string>
+    <string name="weather_no_permission">Location is not allowed, so the weather where you are is unavailable.</string>
+    <string name="weather_no_location">Could not get your location. Turn location on and reload.</string>
+    <string name="weather_failed">Could not load the weather. Check your connection and reload.</string>
+    <string name="weather_reload">Reload</string>
+    <string name="weather_source">Data: Open-Meteo.com</string>
+    <string name="weather_details">Feels like %1$d°C · High %2$d° · Low %3$d°\nHumidity %4$d%% · Wind %5$d km/h</string>
+    <string name="weather_rain_chance">Chance of rain today %1$d%%</string>
+    <string name="weather_clear">Clear</string>
+    <string name="weather_partly_cloudy">Partly cloudy</string>
+    <string name="weather_cloudy">Cloudy</string>
+    <string name="weather_fog">Fog</string>
+    <string name="weather_drizzle">Drizzle</string>
+    <string name="weather_rain">Rain</string>
+    <string name="weather_snow">Snow</string>
+    <string name="weather_showers">Showers</string>
+    <string name="weather_thunderstorm">Thunderstorm</string>
+    <string name="calendar_month_title">%1$d/%2$d</string>
+    <string name="calendar_previous">Previous month</string>
+    <string name="calendar_next">Next month</string>
+    <string name="calendar_lunar">Lunar: %1$d/%2$d%3$s, year %4$s</string>
+    <string name="calendar_leap"> (leap)</string>
+    <string name="calendar_can_chi">Day %1$s, month %2$s</string>
+    <string-array name="calendar_weekdays">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
 </resources>

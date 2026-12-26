@@ -19,6 +19,39 @@
     <string name="toggle_to_dark">Chuyển sang giao diện tối</string>
     <string name="toggle_to_light">Chuyển sang giao diện sáng</string>
     <string name="nav_calendar">Lịch</string>
-    <string name="home_title">Lịch</string>
-    <string name="home_placeholder">Tính năng lịch đang được xây dựng.</string>
+    <string name="nav_weather">Thời tiết</string>
+    <string name="weather_here">Nơi bạn đang đứng</string>
+    <string name="weather_home">Quê: Cường Lợi, Thái Nguyên</string>
+    <string name="weather_allow">Cho phép vị trí</string>
+    <string name="weather_no_permission">Chưa được phép dùng vị trí nên chưa xem được thời tiết nơi bạn đang đứng.</string>
+    <string name="weather_no_location">Không lấy được vị trí. Hãy bật định vị rồi tải lại.</string>
+    <string name="weather_failed">Không tải được thời tiết. Kiểm tra mạng rồi tải lại.</string>
+    <string name="weather_reload">Tải lại</string>
+    <string name="weather_source">Dữ liệu: Open-Meteo.com</string>
+    <string name="weather_details">Cảm giác như %1$d°C · Cao %2$d° · Thấp %3$d°\nĐộ ẩm %4$d%% · Gió %5$d km/h</string>
+    <string name="weather_rain_chance">Khả năng mưa hôm nay %1$d%%</string>
+    <string name="weather_clear">Trời quang</string>
+    <string name="weather_partly_cloudy">Ít mây</string>
+    <string name="weather_cloudy">Nhiều mây</string>
+    <string name="weather_fog">Sương mù</string>
+    <string name="weather_drizzle">Mưa phun</string>
+    <string name="weather_rain">Mưa</string>
+    <string name="weather_snow">Tuyết</string>
+    <string name="weather_showers">Mưa rào</string>
+    <string name="weather_thunderstorm">Dông</string>
+    <string name="calendar_month_title">Tháng %1$d/%2$d</string>
+    <string name="calendar_previous">Tháng trước</string>
+    <string name="calendar_next">Tháng sau</string>
+    <string name="calendar_lunar">Âm lịch: %1$d/%2$d%3$s, năm %4$s</string>
+    <string name="calendar_leap"> (nhuận)</string>
+    <string name="calendar_can_chi">Ngày %1$s, tháng %2$s</string>
+    <string-array name="calendar_weekdays">
+        <item>T2</item>
+        <item>T3</item>
+        <item>T4</item>
+        <item>T5</item>
+        <item>T6</item>
+        <item>T7</item>
+        <item>CN</item>
+    </string-array>
 </resources>
