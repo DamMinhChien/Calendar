@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dev-tools-chi-one.vercel.app/sitemap-index.xml
+Sitemap: https://calendar.devtoools.tech/sitemap-index.xml

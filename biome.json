@@ -15,7 +15,6 @@
       "!.agents",
       "!.codex",
       "!mobile",
-      "!site",
       "!**/dist",
       "!**/tsconfig.json",
       "!**/tsconfig.app.json",

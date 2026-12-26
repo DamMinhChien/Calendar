@@ -9,7 +9,7 @@
 **Lịch âm dương và thời tiết cho Android, iOS và web.**
 
 [![Tải APK](https://img.shields.io/badge/T%E1%BA%A2I%20APK%20(ANDROID)-28a745?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DamMinhChien/Calendar/releases/latest)
-[![Bản web](https://img.shields.io/badge/M%E1%BB%9E%20B%E1%BA%A2N%20WEB-3F4FD8?style=for-the-badge)](https://calendar-app-chien.vercel.app)
+[![Bản web](https://img.shields.io/badge/M%E1%BB%9E%20B%E1%BA%A2N%20WEB-3F4FD8?style=for-the-badge)](https://calendar.devtoools.tech)
 
 [![Android CI](https://github.com/DamMinhChien/Calendar/actions/workflows/app-ci.yml/badge.svg)](https://github.com/DamMinhChien/Calendar/actions/workflows/app-ci.yml)
 [![iOS CI](https://github.com/DamMinhChien/Calendar/actions/workflows/app-ios-ci.yml/badge.svg)](https://github.com/DamMinhChien/Calendar/actions/workflows/app-ios-ci.yml)

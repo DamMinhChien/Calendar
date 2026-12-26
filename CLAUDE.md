@@ -1,6 +1,6 @@
 # Calendar
 
-Lịch âm dương và thời tiết: web ở gốc repo (Astro + React, Vercel), app Android và iOS ở `mobile/` (Kotlin Multiplatform), trang giới thiệu ở `site/` (GitHub Pages).
+Lịch âm dương và thời tiết: web ở gốc repo (Astro + React, Vercel), app Android và iOS ở `mobile/` (Kotlin Multiplatform).
 
 ## Nguyên tắc làm việc
 

@@ -7,7 +7,7 @@ import { defineConfig } from 'astro/config'
 // https://astro.build/config
 export default defineConfig({
   // Bắt buộc để sinh canonical URL và sitemap
-  site: 'https://dev-tools-chi-one.vercel.app',
+  site: 'https://calendar.devtoools.tech',
   // Xuất HTML tĩnh (SSG) - mỗi công cụ là một file .html riêng
   output: 'static',
   // /base64 -> base64.html (Vercel `cleanUrls` phục vụ đúng /base64)

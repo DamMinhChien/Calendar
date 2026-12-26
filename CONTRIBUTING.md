@@ -44,7 +44,6 @@ Use a [Conventional Commits](https://www.conventionalcommits.org) prefix: `feat:
 | `mobile/core/` | Pure Kotlin logic (lunar calendar, weather, settings). Unit tested. |
 | `mobile/shared/` | Compose UI for Android. |
 | `mobile/androidApp/`, `mobile/iosApp/` | The Android and iOS apps. |
-| `site/` | Landing page (plain HTML), deployed to GitHub Pages from `main`. |
 
 ## Never commit
 

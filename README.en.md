@@ -8,7 +8,7 @@
 
 **Vietnamese lunar calendar and weather for Android, iOS and the web.**
 
-[Download the APK](https://github.com/DamMinhChien/Calendar/releases/latest) · [Web app](https://calendar-app-chien.vercel.app)
+[Download the APK](https://github.com/DamMinhChien/Calendar/releases/latest) · [Web app](https://calendar.devtoools.tech)
 
 </div>
 
