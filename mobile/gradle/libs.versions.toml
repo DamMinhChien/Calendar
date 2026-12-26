@@ -27,7 +27,7 @@ voyager = "2.2.21-1.10.3"
 
 [libraries]
 kizitonwose-calendar = { module = "com.kizitonwose.calendar:compose-multiplatform", version = "2.10.1" }
-kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version = "0.7.1" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version = "0.9.1" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
