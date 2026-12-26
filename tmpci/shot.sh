@@ -2,8 +2,11 @@ set -x
 adb install -g mobile/androidApp/build/outputs/apk/debug/*.apk
 adb logcat -c
 adb emu geo fix 105.8542 21.0285
+adb shell cmd location set-location-enabled true
 adb shell am start -n com.damminhchien.calendar/.MainActivity
-sleep 40
+sleep 20
+adb emu geo fix 105.8542 21.0285
+sleep 30
 mkdir -p shots
 dump() { adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml > shots/$1.xml; echo "== $1"; grep -o 'text="[^"]*"' shots/$1.xml | grep -v 'text=""' | tr '\n' ' '; echo; adb exec-out screencap -p > shots/$1.png; }
 tap() { read x y < <(python3 -c "
