@@ -1,4 +1,4 @@
-@file:Suppress("MagicNumber") // Hằng số thiên văn của thuật toán.
+@file:Suppress("MagicNumber", "MatchingDeclarationName") // Hằng số thiên văn của thuật toán.
 
 package com.damminhchien.calendar.lunar
 
@@ -55,7 +55,8 @@ fun canChiDay(day: Int, month: Int, year: Int): String {
     return "${CAN[(jd + 9) % 10]} ${CHI[(jd + 1) % 12]}"
 }
 
-fun canChiMonth(date: LunarDate): String = "${CAN[(date.year * 12 + date.month + 3) % 10]} ${CHI[(date.month + 1) % 12]}"
+fun canChiMonth(date: LunarDate): String =
+    "${CAN[(date.year * 12 + date.month + 3) % 10]} ${CHI[(date.month + 1) % 12]}"
 
 fun canChiYear(year: Int): String = "${CAN[(year + 6) % 10]} ${CHI[(year + 8) % 12]}"
 

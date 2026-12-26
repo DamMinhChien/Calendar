@@ -39,7 +39,8 @@ class LocationProvider(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission")
-    private suspend fun request(manager: LocationManager, provider: String): Location? = suspendCancellableCoroutine { continuation ->
+    private suspend fun request(manager: LocationManager, provider: String): Location? =
+        suspendCancellableCoroutine { continuation ->
         val signal = CancellationSignal()
         continuation.invokeOnCancellation { signal.cancel() }
         LocationManagerCompat.getCurrentLocation(manager, provider, signal, context.mainExecutor) { location: Location? ->

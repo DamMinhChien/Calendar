@@ -60,7 +60,8 @@ private sealed interface WeatherState {
     data class Ready(val weather: Weather) : WeatherState
 }
 
-private fun toState(weather: Weather?): WeatherState = if (weather == null) WeatherState.Failed else WeatherState.Ready(weather)
+private fun toState(weather: Weather?): WeatherState =
+    if (weather == null) WeatherState.Failed else WeatherState.Ready(weather)
 
 /** Trên: thời tiết nơi đang đứng. Dưới: thời tiết ở quê (Cường Lợi, Thái Nguyên). */
 @Composable
