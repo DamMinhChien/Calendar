@@ -97,7 +97,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           flags=""
-          case "${GITHUB_REF_NAME}" in *-*) flags="--prerelease" ;; esac
+          case "${GITHUB_REF_NAME#app-v}" in *-*) flags="--prerelease" ;; esac
           key="whats_new_$(echo "${GITHUB_REF_NAME#app-v}" | tr . _)_"
           res=shared/src/commonMain/composeResources
           : > release-notes.md
