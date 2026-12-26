@@ -132,6 +132,6 @@ internal fun SwitchRow(icon: ImageVector, label: String, checked: Boolean, onChe
     ) {
         RowIcon(icon)
         Text(label, modifier = Modifier.weight(1f).padding(horizontal = Spacing.xl))
-        Switch(checked = checked, onCheckChange = onCheck)
+        Switch(checked = checked, onCheckedChange = onCheck)
     }
 }
