@@ -14,4 +14,6 @@
     <string name="whats_new_chip_fix">%1$d sửa</string>
 
     <string name="whats_new_0_1_0_1">Thời tiết nơi bạn đang đứng và ở quê, lịch dương kèm âm lịch.</string>
+    <string name="whats_new_0_2_0_1">Giao diện mới đồng nhất với web: màu xanh lá, chữ Lora, lịch xé tay.</string>
+    <string name="whats_new_0_2_0_2">Ngày lễ, mục Sắp tới, dự báo 24 giờ và 7 ngày.</string>
 </resources>

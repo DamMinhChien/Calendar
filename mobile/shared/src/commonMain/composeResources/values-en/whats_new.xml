@@ -14,4 +14,6 @@
     <string name="whats_new_chip_fix">%1$d fixed</string>
 
     <string name="whats_new_0_1_0_1">Weather where you are and back home, and a calendar with lunar dates.</string>
+    <string name="whats_new_0_2_0_1">A new look that matches the web: green theme, Lora type and a tear-off day page.</string>
+    <string name="whats_new_0_2_0_2">Holidays, upcoming events, and 24-hour and 7-day forecasts.</string>
 </resources>
