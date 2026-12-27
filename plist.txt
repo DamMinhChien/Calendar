@@ -1,0 +1,31 @@
+  "CFBundleShortVersionString" => "0.2.1"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneSimulator"
+  ]
+  "CFBundleVersion" => "3"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "23F81a"
+  "DTPlatformName" => "iphonesimulator"
+--
+  "UIDeviceFamily" => [
+    0 => 1
+  ]
+  "UILaunchScreen" => {
+__preview.dylib
+_CodeSignature
+AppIcon60x60@2x.png
+AppIcon76x76@2x~ipad.png
+Assets.car
+be_vietnam_bold.ttf
+be_vietnam_medium.ttf
+be_vietnam_regular.ttf
+be_vietnam_semibold.ttf
+Calendar
+Calendar.debug.dylib
+en.lproj
+Info.plist
+logo.png
+lora_semibold.ttf
+PkgInfo
+PrivacyInfo.xcprivacy
+vi.lproj
