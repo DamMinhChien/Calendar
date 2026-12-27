@@ -102,7 +102,12 @@ private fun lunarRange(month: YearMonth): String {
 }
 
 @Composable
-private fun BarButton(onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, content: @Composable () -> Unit) {
+private fun BarButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    filled: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     val palette = LocalPalette.current
     Surface(
         onClick = onClick,

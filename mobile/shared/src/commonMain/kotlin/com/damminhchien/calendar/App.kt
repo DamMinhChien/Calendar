@@ -9,10 +9,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import com.damminhchien.calendar.settings.SettingsStore
-import com.damminhchien.calendar.ui.app.AppActions
 import com.damminhchien.calendar.ui.DarkPalette
 import com.damminhchien.calendar.ui.LightPalette
 import com.damminhchien.calendar.ui.LocalPalette
+import com.damminhchien.calendar.ui.app.AppActions
 import com.damminhchien.calendar.ui.app.AppScaffold
 import com.damminhchien.calendar.ui.app.LocalAppActions
 import com.damminhchien.calendar.ui.app.LocalAppDark

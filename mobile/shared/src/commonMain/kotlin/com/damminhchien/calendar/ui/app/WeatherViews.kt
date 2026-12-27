@@ -21,7 +21,6 @@ import calendar.shared.generated.resources.Res
 import calendar.shared.generated.resources.ic_ac_unit
 import calendar.shared.generated.resources.ic_cloud
 import calendar.shared.generated.resources.ic_foggy
-import calendar.shared.generated.resources.ic_partly_cloudy_day
 import calendar.shared.generated.resources.ic_rainy
 import calendar.shared.generated.resources.ic_thunderstorm
 import calendar.shared.generated.resources.ic_water_drop

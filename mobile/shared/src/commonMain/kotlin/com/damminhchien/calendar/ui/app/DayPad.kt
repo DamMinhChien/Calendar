@@ -88,7 +88,7 @@ internal fun DayPad(date: LocalDate, today: LocalDate, modifier: Modifier = Modi
 
 /** Hôm nay: thời tiết hiện tại; các ngày còn trong dự báo: nhiệt độ cao thấp; xa hơn thì không hiện. */
 @Composable
-private fun DayWeather(date: LocalDate, today: LocalDate) {
+private fun DayWeather(date: LocalDate, today: LocalDate, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
     val actions = LocalAppActions.current
     val granted = actions.locationGranted
@@ -96,30 +96,32 @@ private fun DayWeather(date: LocalDate, today: LocalDate) {
     val forecast = (state as? WeatherState.Ready)?.weather?.days
         ?.firstOrNull { it.day == date.day && it.month == date.month.number && it.year == date.year }
     if (date != today && forecast == null) return
-    HorizontalDivider(color = palette.heroLine)
-    Text(
-        "${stringResource(Res.string.nav_weather)} · ${stringResource(if (granted) Res.string.weather_here else Res.string.weather_home)}".uppercase(),
-        fontSize = FontSize.xs,
-        fontWeight = FontWeight.SemiBold,
-        color = palette.heroSoft,
-    )
-    if (date == today) {
-        WeatherSummary(state, actions.onRequestLocation)
-    } else if (forecast != null) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            WeatherIcon(forecast.kind, Modifier.size(IconSize.xxl))
-            Text(
-                weatherLabel(forecast.kind),
-                Modifier.weight(1f).padding(horizontal = Spacing.md),
-                fontSize = FontSize.lg,
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                "${forecast.min.roundToInt()}° - ${forecast.max.roundToInt()}°C",
-                fontSize = FontSize.title,
-                fontWeight = FontWeight.Bold,
-                color = palette.heroAccent,
-            )
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+        HorizontalDivider(color = palette.heroLine)
+        Text(
+            "${stringResource(Res.string.nav_weather)} · ${stringResource(if (granted) Res.string.weather_here else Res.string.weather_home)}".uppercase(),
+            fontSize = FontSize.xs,
+            fontWeight = FontWeight.SemiBold,
+            color = palette.heroSoft,
+        )
+        if (date == today) {
+            WeatherSummary(state, actions.onRequestLocation)
+        } else if (forecast != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                WeatherIcon(forecast.kind, Modifier.size(IconSize.xxl))
+                Text(
+                    weatherLabel(forecast.kind),
+                    Modifier.weight(1f).padding(horizontal = Spacing.md),
+                    fontSize = FontSize.lg,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    "${forecast.min.roundToInt()}° - ${forecast.max.roundToInt()}°C",
+                    fontSize = FontSize.title,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.heroAccent,
+                )
+            }
         }
     }
 }

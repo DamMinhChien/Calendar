@@ -37,8 +37,10 @@ import calendar.shared.generated.resources.legend_holiday
 import calendar.shared.generated.resources.legend_lunar
 import calendar.shared.generated.resources.legend_moon
 import calendar.shared.generated.resources.legend_today
+import com.damminhchien.calendar.events.CalendarEvent
 import com.damminhchien.calendar.events.eventsOn
 import com.damminhchien.calendar.events.stickerFor
+import com.damminhchien.calendar.lunar.LunarDate
 import com.damminhchien.calendar.lunar.solarToLunar
 import com.damminhchien.calendar.ui.Alpha
 import com.damminhchien.calendar.ui.BorderWidth
@@ -47,6 +49,7 @@ import com.damminhchien.calendar.ui.Corner
 import com.damminhchien.calendar.ui.FontSize
 import com.damminhchien.calendar.ui.IconSize
 import com.damminhchien.calendar.ui.LocalPalette
+import com.damminhchien.calendar.ui.Palette
 import com.damminhchien.calendar.ui.Spacing
 import com.damminhchien.calendar.ui.serifFamily
 import com.kizitonwose.calendar.compose.CalendarState
@@ -112,77 +115,101 @@ private fun Rings(modifier: Modifier = Modifier) {
     }
 }
 
+/** Những gì một ô lịch cần biết về ngày của nó. */
+private data class CellInfo(val lunar: LunarDate, val event: CalendarEvent?, val sticker: String?, val isOff: Boolean)
+
+private fun cellInfo(date: LocalDate): CellInfo {
+    val month = date.month.number
+    val events = eventsOn(date.day, month, date.year).filterNot { it.isMoonMarker }
+    return CellInfo(
+        lunar = solarToLunar(date.day, month, date.year),
+        event = events.firstOrNull(),
+        sticker = stickerFor(date.day, month, date.year),
+        isOff = date.dayOfWeek == DayOfWeek.SUNDAY || events.any { it.isOffDay },
+    )
+}
+
 @Composable
 private fun DayCell(day: CalendarDay, isToday: Boolean, isSelected: Boolean, onClick: () -> Unit) {
-    val date = day.date
     val palette = LocalPalette.current
-    val number = date.month.number
-    val lunar = remember(date) { solarToLunar(date.day, number, date.year) }
-    val events = remember(date) { eventsOn(date.day, number, date.year).filterNot { it.isMoonMarker } }
-    val sticker = remember(date) { stickerFor(date.day, number, date.year) }
+    val info = remember(day.date) { cellInfo(day.date) }
     val inMonth = day.position == DayPosition.MonthDate
-    val isOff = date.dayOfWeek == DayOfWeek.SUNDAY || events.any { it.isOffDay }
-    val isMoon = lunar.day == 1 || lunar.day == FULL_MOON_DAY
-    val back = when {
-        isToday -> palette.today
-        !inMonth -> palette.otherMonth
-        else -> palette.surface
-    }
-    val edge = when {
-        isSelected -> palette.accent
-        isToday -> palette.todayLine
-        else -> Color.Transparent
-    }
     Box(
-        Modifier.fillMaxWidth().height(ControlSize.dayCell).background(back)
+        Modifier.fillMaxWidth().height(ControlSize.dayCell)
+            .background(cellColor(palette, inMonth, isToday))
             .drawBehind {
                 val width = BorderWidth.thin.toPx()
                 drawLine(palette.lineSoft, Offset(size.width, 0f), Offset(size.width, size.height), width)
                 drawLine(palette.lineSoft, Offset(0f, 0f), Offset(size.width, 0f), width)
             }
-            .border(BorderWidth.medium, edge, RoundedCornerShape(Corner.xs))
+            .border(BorderWidth.medium, edgeColor(palette, isSelected, isToday), RoundedCornerShape(Corner.xs))
             .clickable(onClick = onClick),
     ) {
-        if (sticker != null) {
+        info.sticker?.let {
             Text(
-                sticker,
+                it,
                 modifier = Modifier.align(Alignment.Center).alpha(if (inMonth) Alpha.STICKER else Alpha.MUTED_TEXT),
                 fontSize = FontSize.sticker,
             )
         }
         Column(Modifier.fillMaxSize().padding(Spacing.xs).alpha(if (inMonth) 1f else Alpha.MUTED_TEXT)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(
-                    "${date.day}",
-                    fontFamily = serifFamily(),
-                    fontSize = FontSize.title,
-                    color = if (isOff && inMonth) palette.accent else palette.ink,
-                )
-                Text(
-                    if (lunar.day == 1) "1/${lunar.month}" else "${lunar.day}",
-                    fontSize = FontSize.xxs,
-                    fontWeight = if (isMoon) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (isMoon) palette.accent else palette.muted,
-                )
-            }
+            CellNumbers(day.date.day, info, inMonth)
             Box(Modifier.weight(1f))
-            val first = events.firstOrNull()
-            if (first != null) {
-                Text(
-                    first.shortName,
-                    modifier = Modifier.fillMaxWidth()
-                        .background(if (first.isOffDay) palette.holidayBack else palette.accentTint, RoundedCornerShape(Corner.xxs))
-                        .border(BorderWidth.thin, if (first.isOffDay) palette.holidayLine else palette.heroLine, RoundedCornerShape(Corner.xxs))
-                        .padding(horizontal = Spacing.xxs),
-                    color = if (first.isOffDay) palette.holidayInk else palette.heroAccent,
-                    fontSize = FontSize.xxs,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            info.event?.let { EventTag(it) }
         }
     }
+}
+
+private fun cellColor(palette: Palette, inMonth: Boolean, isToday: Boolean): Color = when {
+    isToday -> palette.today
+    !inMonth -> palette.otherMonth
+    else -> palette.surface
+}
+
+private fun edgeColor(palette: Palette, isSelected: Boolean, isToday: Boolean): Color = when {
+    isSelected -> palette.accent
+    isToday -> palette.todayLine
+    else -> Color.Transparent
+}
+
+/** Số ngày dương bên trái, ngày âm bên phải. */
+@Composable
+private fun CellNumbers(day: Int, info: CellInfo, inMonth: Boolean, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    val lunar = info.lunar
+    val isMoon = lunar.day == 1 || lunar.day == FULL_MOON_DAY
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(
+            "$day",
+            fontFamily = serifFamily(),
+            fontSize = FontSize.title,
+            color = if (info.isOff && inMonth) palette.accent else palette.ink,
+        )
+        Text(
+            if (lunar.day == 1) "1/${lunar.month}" else "${lunar.day}",
+            fontSize = FontSize.xxs,
+            fontWeight = if (isMoon) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (isMoon) palette.accent else palette.muted,
+        )
+    }
+}
+
+@Composable
+private fun EventTag(event: CalendarEvent, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    val shape = RoundedCornerShape(Corner.xxs)
+    Text(
+        event.shortName,
+        modifier = modifier.fillMaxWidth()
+            .background(if (event.isOffDay) palette.holidayBack else palette.accentTint, shape)
+            .border(BorderWidth.thin, if (event.isOffDay) palette.holidayLine else palette.heroLine, shape)
+            .padding(horizontal = Spacing.xxs),
+        color = if (event.isOffDay) palette.holidayInk else palette.heroAccent,
+        fontSize = FontSize.xxs,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /** Chú thích màu dưới lịch. */

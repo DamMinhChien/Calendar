@@ -34,21 +34,21 @@ import org.jetbrains.compose.resources.stringResource
 
 /** "Sắp tới": ba ngày lễ gần nhất tính từ hôm nay, bấm để nhảy tới. */
 @Composable
-internal fun Upcoming(today: LocalDate, modifier: Modifier = Modifier, onSelect: (LocalDate) -> Unit) {
+internal fun Upcoming(today: LocalDate, onSelect: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
     val items = remember(today) { upcomingEvents(today.day, today.month.number, today.year) }
     PaperCard(modifier) {
         Column(Modifier.padding(Spacing.xl)) {
             Text(stringResource(Res.string.upcoming_title), fontFamily = serifFamily(), fontSize = FontSize.title)
             items.forEach { item ->
                 HorizontalDivider(Modifier.padding(top = Spacing.md), color = LocalPalette.current.lineSoft)
-                UpcomingRow(item) { onSelect(LocalDate(item.year, item.month, item.day)) }
+                UpcomingRow(item, onClick = { onSelect(LocalDate(item.year, item.month, item.day)) })
             }
         }
     }
 }
 
 @Composable
-private fun UpcomingRow(item: UpcomingEvent, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun UpcomingRow(item: UpcomingEvent, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
     val soon = item.daysUntil == 0
     Row(

@@ -99,7 +99,8 @@ private const val HOURS_SHOWN = 24
 /** Độ dài "yyyy-MM-ddTHH", đủ để so hai mốc cùng giờ. */
 private const val HOUR_PREFIX = 13
 
-private fun JsonObject.values(key: String): List<JsonPrimitive> = this[key]?.jsonArray?.map { it.jsonPrimitive }.orEmpty()
+private fun JsonObject.values(key: String): List<JsonPrimitive> =
+    this[key]?.jsonArray?.map { it.jsonPrimitive }.orEmpty()
 
 private fun JsonObject.firstDouble(key: String): Double? = values(key).firstOrNull()?.doubleOrNull
 

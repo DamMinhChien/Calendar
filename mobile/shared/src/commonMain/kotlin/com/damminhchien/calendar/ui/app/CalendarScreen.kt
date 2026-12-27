@@ -52,9 +52,12 @@ internal fun CalendarScreen() {
         }
         Legend()
         DayPad(selected, today)
-        Upcoming(today) {
-            selected = it
-            show(it.yearMonth)
-        }
+        Upcoming(
+            today,
+            onSelect = {
+                selected = it
+                show(it.yearMonth)
+            },
+        )
     }
 }

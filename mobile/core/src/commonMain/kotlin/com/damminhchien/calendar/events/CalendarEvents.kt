@@ -48,12 +48,16 @@ private val namedFullMoons = setOf(1, 4, 7, 8, 10)
 private fun EventWhen.matches(date: LocalDate, lunar: LunarDate): Boolean = when (this) {
     is EventWhen.Solar -> date.day == day && date.month.number == month
     is EventWhen.Lunar -> lunar.day == day && lunar.month == month
-    is EventWhen.NthWeekday -> date.month.number == month && date.dayOfWeek.isoDayNumber % DAYS_PER_WEEK == weekday &&
-        (date.day - 1) / DAYS_PER_WEEK + 1 == n
+    is EventWhen.NthWeekday -> matches(date)
     is EventWhen.DayOfYear -> date.dayOfYear == day
     EventWhen.LunarYearEnd -> lunar.month == LAST_LUNAR_MONTH && lunar.day >= YEAR_END_DAY
     EventWhen.LunarFirst -> lunar.day == 1 && lunar.month != 1
     EventWhen.LunarFull -> lunar.day == FULL_MOON_DAY && lunar.month !in namedFullMoons
+}
+
+private fun EventWhen.NthWeekday.matches(date: LocalDate): Boolean {
+    val sameDay = date.month.number == month && date.dayOfWeek.isoDayNumber % DAYS_PER_WEEK == weekday
+    return sameDay && (date.day - 1) / DAYS_PER_WEEK + 1 == n
 }
 
 private fun eventsOn(date: LocalDate): List<CalendarEvent> {
