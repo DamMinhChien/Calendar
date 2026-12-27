@@ -62,15 +62,16 @@ struct CalendarScreen: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text("Tháng \(String(first.month)), \(String(first.year))").font(.serif(24))
             Text("Tháng \(range) Âm lịch · năm \(LunarCalendarKt.canChiYear(year: first.lunar.year))").font(.sans(12)).opacity(0.85)
-            HStack(spacing: 8) {
-                barButton { move(-1) } label: { Image(systemName: "chevron.left") }
-                barButton(filled: true) {
-                    selected = Date()
-                    month = Date()
-                } label: { Text("Hôm nay").font(.sans(12, .semibold)).fixedSize() }
-                barButton { move(1) } label: { Image(systemName: "chevron.right") }
-                barMenu("Tháng", value: Int(first.month), options: Array(1...12)) { show(month: $0, year: Int(first.year)) }
-                barMenu("Năm", value: Int(first.year), options: Array(1950...2050)) { show(month: Int(first.month), year: $0) }
+            // Máy hẹp không đủ chỗ một hàng thì xuống hai hàng.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    moveButtons
+                    monthYearMenus(first)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 6) { moveButtons }
+                    HStack(spacing: 6) { monthYearMenus(first) }
+                }
             }
         }
         .foregroundStyle(.white)
@@ -79,11 +80,25 @@ struct CalendarScreen: View {
         .background(Palette.topBar)
     }
 
+    @ViewBuilder private var moveButtons: some View {
+        barButton { move(-1) } label: { Image(systemName: "chevron.left") }
+        barButton(filled: true) {
+            selected = Date()
+            month = Date()
+        } label: { Text("Hôm nay").font(.sans(12, .semibold)).fixedSize() }
+        barButton { move(1) } label: { Image(systemName: "chevron.right") }
+    }
+
+    @ViewBuilder private func monthYearMenus(_ first: DayInfo) -> some View {
+        barMenu("Tháng", value: Int(first.month), options: Array(1...12)) { show(month: $0, year: Int(first.year)) }
+        barMenu("Năm", value: Int(first.year), options: Array(1950...2050)) { show(month: Int(first.month), year: $0) }
+    }
+
     private func barButton<Label: View>(filled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label) -> some View {
         Button(action: action) {
             label()
                 .foregroundStyle(filled ? Palette.topBar : .white)
-                .padding(.horizontal, 12)
+                .padding(.horizontal, 10)
                 .frame(height: 34)
                 .background(filled ? Color.white : Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.55)))
