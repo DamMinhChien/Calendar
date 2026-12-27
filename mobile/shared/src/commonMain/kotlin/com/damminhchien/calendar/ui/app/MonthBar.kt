@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -72,7 +73,8 @@ internal fun MonthBar(month: YearMonth, years: IntRange, onShow: (YearMonth) -> 
                 fontSize = FontSize.month,
             )
             Text(lunarRange(month), fontSize = FontSize.sm, color = Color.White.copy(alpha = Alpha.ON_TOP_BAR))
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+            // Máy hẹp không đủ một hàng thì hai ô chọn tự xuống dòng thay vì bị cắt chữ.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 BarButton(onClick = { onShow(month.minusMonths(1)) }) {
                     Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(Res.string.calendar_previous))
                 }
