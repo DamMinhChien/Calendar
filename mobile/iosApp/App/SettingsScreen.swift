@@ -3,12 +3,10 @@ import CalendarCore
 
 /// iOS không tự cập nhật ngoài App Store nên chỉ dẫn tới trang phát hành.
 struct SettingsScreen: View {
-    private let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-
     var body: some View {
         Page {
             card(tr("settings_section_update")) {
-                linkRow("arrow.down.circle", tr("settings_releases"), AppInfo.shared.GITHUB_URL + "/releases", value: tr("settings_version", version))
+                linkRow("arrow.down.circle", tr("settings_releases"), AppInfo.shared.GITHUB_URL + "/releases", value: tr("settings_version", appVersion))
             }
             card(tr("settings_section_support")) {
                 linkRow("chevron.left.forwardslash.chevron.right", tr("settings_source_code"), AppInfo.shared.GITHUB_URL)

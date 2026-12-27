@@ -14,8 +14,7 @@
 "weather_no_permission" = "Location is not allowed, so the weather where you are is unavailable.";
 "weather_no_location" = "Could not get your location. Turn location on and reload.";
 "weather_failed" = "Could not load the weather. Check your connection and reload.";
-"weather_reload" = "Reload";
-"weather_source" = "Data: Open-Meteo.com";
+"weather_source" = "Data: Open-Meteo.com · Pull down to reload";
 "weather_clear" = "Clear";
 "weather_partly_cloudy" = "Partly cloudy";
 "weather_cloudy" = "Cloudy";
@@ -29,10 +28,8 @@
 "calendar_next" = "Next month";
 "calendar_leap" = " (leap)";
 "app_title" = "Lunar Calendar";
-"calendar_month_title" = "%1$@/%2$@";
 "calendar_today" = "Today";
 "calendar_month" = "Month %1$@";
-"calendar_year" = "Year %1$@";
 "calendar_month_short" = "M%1$@";
 "calendar_lunar_months" = "Lunar month %1$@ · year %2$@";
 "calendar_lunar_label" = "Lunar";
@@ -65,3 +62,7 @@
 "calendar_weekday_names_6" = "Saturday";
 "calendar_weekday_names_7" = "Sunday";
 "settings_releases" = "Releases";
+"update_title" = "New version %1$@ available";
+"update_open" = "View release";
+"update_later" = "Later";
+"update_default_notes" = "A new update is ready on GitHub.";

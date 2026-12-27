@@ -63,4 +63,4 @@ Tên GitHub secret đề xuất (Settings > Secrets and variables > Actions):
 
 Nếu để Xcode tự ký bằng API key (cloud signing) thì bỏ được bốn secret đầu và mục 3, 4; API key khi đó cần quyền Admin.
 
-Trước lần tải lên đầu tiên, app còn cần `PrivacyInfo.xcprivacy` khai báo việc dùng UserDefaults, vì [App Store Connect không nhận app thiếu khai báo này](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api).
+App đã có `iosApp/App/PrivacyInfo.xcprivacy` khai báo việc dùng UserDefaults, vì [App Store Connect không nhận app thiếu khai báo này](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api).

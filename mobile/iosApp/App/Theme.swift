@@ -21,8 +21,6 @@ enum Palette {
     static let heroLine = color(0xB9D3C2, 0x3B5A47)
     static let heroAccent = color(0x1F7A4D, 0x8FD5AC)
     static let today = color(0xFFE9CF, 0x4A3820)
-    static let holidayInk = color(0x9B1C1C, 0xFCA5A5)
-    static let holidayBack = color(0xFDE8E8, 0x450A0A)
     static let warm = color(0xF59E0B, 0xFBBF24)
     static let rain = color(0x0EA5E9, 0x38BDF8)
 
@@ -57,6 +55,8 @@ extension Font {
 
 /// Khung chung: nền chuyển màu, đầu trang có logo và nút đổi sáng tối.
 struct Page<Content: View>: View {
+    /// Có thì vuốt xuống để tải lại thời tiết.
+    var refreshing: WeatherStore?
     @ViewBuilder var content: Content
     @Environment(\.colorScheme) private var scheme
     @AppStorage("appDarkMode") private var darkMode = ""
@@ -85,6 +85,7 @@ struct Page<Content: View>: View {
             }
             .padding(12)
         }
+        .modifier(PullToRefresh(store: refreshing))
         // Che nội dung cuộn dưới thanh trạng thái.
         .safeAreaInset(edge: .top, spacing: 0) {
             Color.clear.frame(height: 0).background(Palette.gradientTop, ignoresSafeAreaEdges: .top)
@@ -95,6 +96,19 @@ struct Page<Content: View>: View {
             LinearGradient(colors: [Palette.gradientTop, Palette.background], startPoint: .top, endPoint: .center)
                 .ignoresSafeArea()
         )
+    }
+}
+
+private struct PullToRefresh: ViewModifier {
+    let store: WeatherStore?
+
+    func body(content: Content) -> some View {
+        if let store {
+            // Task riêng để SwiftUI vẽ lại màn hình giữa chừng không hủy lần tải.
+            content.refreshable { await Task { await store.refresh(force: true) }.value }
+        } else {
+            content
+        }
     }
 }
 

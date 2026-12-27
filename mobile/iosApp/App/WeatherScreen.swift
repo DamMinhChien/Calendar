@@ -5,15 +5,13 @@ struct WeatherScreen: View {
     @EnvironmentObject private var store: WeatherStore
 
     var body: some View {
-        Page {
+        Page(refreshing: store) {
             card(tr("weather_here"), store.here)
             card(tr("weather_home"), store.home)
-            HStack {
-                Text(tr("weather_source")).font(.sans(12)).foregroundStyle(Palette.muted)
-                Spacer()
-                Button(tr("weather_reload")) { Task { await store.reload() } }
-                    .font(.sans(14, .semibold))
-            }
+            Text(tr("weather_source"))
+                .font(.sans(12))
+                .foregroundStyle(Palette.muted)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

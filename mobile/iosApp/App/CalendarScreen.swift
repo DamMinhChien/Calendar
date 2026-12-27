@@ -42,7 +42,7 @@ struct CalendarScreen: View {
     }
 
     var body: some View {
-        Page {
+        Page(refreshing: weather) {
             VStack(spacing: 0) {
                 monthBar
                 rings
@@ -61,39 +61,33 @@ struct CalendarScreen: View {
         let first = DayInfo(monthStart)
         let last = DayInfo(gregorian.date(byAdding: DateComponents(month: 1, day: -1), to: monthStart)!)
         let range = first.lunar.month == last.lunar.month ? "\(first.lunar.month)" : "\(first.lunar.month) - \(last.lunar.month)"
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(tr("calendar_month_title", first.month, first.year)).font(.serif(24))
-            Text(tr("calendar_lunar_months", range, LunarCalendarKt.canChiYear(year: first.lunar.year))).font(.sans(12)).opacity(0.85)
-            // Máy hẹp không đủ chỗ một hàng thì xuống hai hàng.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    moveButtons
-                    monthYearMenus(first)
+        return VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                barButton { move(-1) } label: { Image(systemName: "chevron.left").accessibilityLabel(tr("calendar_previous")) }
+                Spacer(minLength: 0)
+                barMenu(value: Int(first.month), options: Array(1...12), name: { tr("calendar_month", $0) }) {
+                    show(month: $0, year: Int(first.year))
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 6) { moveButtons }
-                    HStack(spacing: 6) { monthYearMenus(first) }
+                barMenu(value: Int(first.year), options: Array(1950...2050), name: { "\($0)" }) {
+                    show(month: Int(first.month), year: $0)
                 }
+                Spacer(minLength: 0)
+                barButton { move(1) } label: { Image(systemName: "chevron.right").accessibilityLabel(tr("calendar_next")) }
+            }
+            HStack(spacing: 12) {
+                Text(tr("calendar_lunar_months", range, LunarCalendarKt.canChiYear(year: first.lunar.year)))
+                    .font(.sans(12))
+                    .opacity(0.85)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                barButton(filled: true) {
+                    selected = Date()
+                    month = Date()
+                } label: { Text(tr("calendar_today")).font(.sans(12, .semibold)).fixedSize() }
             }
         }
         .foregroundStyle(.white)
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
         .background(Palette.topBar)
-    }
-
-    @ViewBuilder private var moveButtons: some View {
-        barButton { move(-1) } label: { Image(systemName: "chevron.left").accessibilityLabel(tr("calendar_previous")) }
-        barButton(filled: true) {
-            selected = Date()
-            month = Date()
-        } label: { Text(tr("calendar_today")).font(.sans(12, .semibold)).fixedSize() }
-        barButton { move(1) } label: { Image(systemName: "chevron.right").accessibilityLabel(tr("calendar_next")) }
-    }
-
-    @ViewBuilder private func monthYearMenus(_ first: DayInfo) -> some View {
-        barMenu("calendar_month", value: Int(first.month), options: Array(1...12)) { show(month: $0, year: Int(first.year)) }
-        barMenu("calendar_year", value: Int(first.year), options: Array(1950...2050)) { show(month: Int(first.month), year: $0) }
     }
 
     private func barButton<Label: View>(filled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label) -> some View {
@@ -107,14 +101,14 @@ struct CalendarScreen: View {
         }
     }
 
-    private func barMenu(_ key: String, value: Int, options: [Int], onSelect: @escaping (Int) -> Void) -> some View {
+    private func barMenu(value: Int, options: [Int], name: @escaping (Int) -> String, onSelect: @escaping (Int) -> Void) -> some View {
         Menu {
-            Picker(tr(key, value), selection: Binding(get: { value }, set: onSelect)) {
-                ForEach(options, id: \.self) { Text(tr(key, $0)).tag($0) }
+            Picker(name(value), selection: Binding(get: { value }, set: onSelect)) {
+                ForEach(options, id: \.self) { Text(name($0)).tag($0) }
             }
         } label: {
             HStack(spacing: 4) {
-                Text(tr(key, value)).font(.sans(12, .semibold)).fixedSize()
+                Text(name(value)).font(.serif(17)).fixedSize()
                 Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
             }
             .foregroundStyle(.white)
@@ -147,10 +141,9 @@ struct CalendarScreen: View {
             LazyVGrid(columns: columns, spacing: 0) {
                 ForEach(1...7, id: \.self) { index in
                     Text(tr("calendar_weekdays_\(index)"))
-                        .font(.sans(10, .semibold))
+                        .font(.sans(12, .semibold))
                         .foregroundStyle(index == 7 ? Palette.accent : Palette.inkSoft)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
                         .padding(.vertical, 8)
                 }
             }
@@ -167,31 +160,21 @@ struct CalendarScreen: View {
         let isToday = gregorian.isDateInToday(date)
         let isOff = gregorian.component(.weekday, from: date) == 1 || info.realEvents.contains { $0.isOffDay }
         let isMoon = info.lunar.day == 1 || info.lunar.day == 15
-        return ZStack {
+        // Số dương, ngày âm, hình dán xếp dọc để không đè lên nhau trên ô hẹp. Tên lễ xem ở tờ lịch bên dưới.
+        return VStack(spacing: 0) {
+            Text("\(info.day)").font(.serif(17)).foregroundStyle(isOff && inMonth ? Palette.accent : Palette.ink)
+            Text(info.lunar.day == 1 ? "1/\(info.lunar.month)" : "\(info.lunar.day)")
+                .font(.sans(10, isMoon ? .semibold : .medium))
+                .foregroundStyle(isMoon ? Palette.accent : Palette.muted)
             if let sticker = CalendarEventsKt.stickerFor(day: info.day, month: info.month, year: info.year) {
-                Text(sticker).font(.system(size: 30)).opacity(inMonth ? 0.8 : 0.4)
+                Text(sticker).font(.system(size: 15))
             }
-            VStack(spacing: 0) {
-                HStack(alignment: .top) {
-                    Text("\(info.day)").font(.serif(17)).foregroundStyle(isOff && inMonth ? Palette.accent : Palette.ink)
-                    Spacer(minLength: 0)
-                    Text(info.lunar.day == 1 ? "1/\(info.lunar.month)" : "\(info.lunar.day)")
-                        .font(.sans(10, isMoon ? .semibold : .medium))
-                        .foregroundStyle(isMoon ? Palette.accent : Palette.muted)
-                }
-                Spacer(minLength: 0)
-                if let event = info.realEvents.first {
-                    Text(event.shortName)
-                        .font(.sans(9, .semibold))
-                        .lineLimit(1)
-                        .foregroundStyle(event.isOffDay ? Palette.holidayInk : Palette.heroAccent)
-                        .frame(maxWidth: .infinity)
-                        .background(event.isOffDay ? Palette.holidayBack : Palette.accentTint, in: RoundedRectangle(cornerRadius: 3))
-                }
-            }
-            .padding(3)
-            .opacity(inMonth ? 1 : 0.5)
+            Spacer(minLength: 0)
         }
+        .lineLimit(1)
+        .padding(.vertical, 4)
+        .frame(maxWidth: .infinity)
+        .opacity(inMonth ? 1 : 0.5)
         .frame(height: 70)
         .background(isToday ? Palette.today : inMonth ? Palette.surface : Palette.otherMonth)
         .overlay(Rectangle().strokeBorder(Palette.accent, lineWidth: gregorian.isDate(date, inSameDayAs: selected) ? 1.5 : 0))

@@ -38,7 +38,6 @@ TestFlight is not set up. It needs:
 - the explicit App ID `com.damminhchien.calendar` and an app record in App Store Connect
 - an Apple Distribution certificate and an App Store Connect provisioning profile: secrets `BUILD_CERTIFICATE_BASE64`, `P12_PASSWORD`, `BUILD_PROVISION_PROFILE_BASE64`, `KEYCHAIN_PASSWORD`
 - an App Store Connect team API key for uploads: secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_API_KEY_P8_BASE64`, plus `APPLE_TEAM_ID`
-- a `PrivacyInfo.xcprivacy` file in the app that declares its use of UserDefaults
 
 With Xcode cloud signing through an Admin API key, the certificate and profile secrets are not needed.
 
