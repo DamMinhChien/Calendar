@@ -17,7 +17,7 @@ final class UpdateNotice: ObservableObject {
               let (data, _) = try? await URLSession.shared.data(from: url),
               let json = String(data: data, encoding: .utf8) else { return }
         let result = UpdateCheckKt.checkReleases(json: json, currentVersion: appVersion)
-        if let available = result as? UpdateResultAvailable { release = available.release }
+        if let available = result as? UpdateResultAvailable { release = available.release_ } // release_: tên release đã là của Objective-C
     }
 }
 

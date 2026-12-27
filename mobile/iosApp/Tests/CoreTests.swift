@@ -17,7 +17,7 @@ final class CoreTests: XCTestCase {
         let json = #"[{"tag_name":"app-v0.3.0","html_url":"https://example.com/r","draft":false,"prerelease":false,"assets":[],"body":""}]"#
         let result = UpdateCheckKt.checkReleases(json: json, currentVersion: "0.2.1")
         let available = try XCTUnwrap(result as? UpdateResultAvailable)
-        XCTAssertEqual(available.release.version, "0.3.0")
+        XCTAssertEqual(available.release_.version, "0.3.0")
         XCTAssertFalse(UpdateCheckKt.checkReleases(json: json, currentVersion: "0.3.0") is UpdateResultAvailable)
     }
 
