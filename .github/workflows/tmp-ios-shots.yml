@@ -20,7 +20,7 @@ jobs:
       - name: Boot
         run: |
           xcrun simctl list devices available | grep iPhone
-          ID=$(xcrun simctl list devices available | grep "iPhone" | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          ID=$(xcrun simctl create small "iPhone SE (3rd generation)" com.apple.CoreSimulator.SimRuntime.iOS-26-2)
           echo "ID=$ID" >> "$GITHUB_ENV"
           xcrun simctl boot "$ID"
       - name: Build
@@ -46,39 +46,9 @@ jobs:
           rm /tmp/out/warmup.png
           VI='-AppleLanguages (vi) -appDarkMode light'
           EN='-AppleLanguages (en) -appDarkMode light'
-          shot ios-weather 40 -shotTab 0 $VI
-          shot ios-calendar 10 -shotTab 1 $VI
-          shot ios-calendar-bottom 30 -shotTab 1 -shotBottom YES $VI
-          shot ios-settings 6 -shotTab 2 $VI
-          shot en-weather 30 -shotTab 0 $EN
-          shot en-calendar 10 -shotTab 1 $EN
-          shot dark-calendar 15 -shotTab 1 -AppleLanguages "(vi)" -appDarkMode dark
-          xcrun simctl privacy "$ID" revoke location $B
-          shot denied-weather 30 -shotTab 0 $VI
-          xcrun simctl spawn "$ID" log show --last 15m --predicate 'eventMessage CONTAINS "SHOT "' --style compact > /tmp/out/log.txt || true
-          uptime
-      - name: Flow test
-        continue-on-error: true
-        timeout-minutes: 10
-        working-directory: mobile/iosApp
-        run: |
-          xcrun simctl privacy "$ID" grant location com.damminhchien.calendar
-          xcodebuild test -project Calendar.xcodeproj -scheme Shots -destination "id=$ID" -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO > /tmp/test.txt 2>&1 || true
-          grep -E "error:|passed|failed|SHOT" /tmp/test.txt | tail -40 | tee /tmp/out/test.txt
-          xcrun simctl spawn "$ID" log show --last 6m --predicate 'eventMessage CONTAINS "SHOT"' --style compact > /tmp/out/flow-log.txt || true
-      - name: Shoot small phone
-        continue-on-error: true
-        timeout-minutes: 8
-        run: |
-          B=com.damminhchien.calendar
-          S=$(xcrun simctl create small "iPhone SE (3rd generation)")
-          xcrun simctl boot "$S"; xcrun simctl bootstatus "$S" -b
-          xcrun simctl install "$S" /tmp/dd/Build/Products/Debug-iphonesimulator/Calendar.app
-          xcrun simctl privacy "$S" grant location $B
-          go() { n=$1; w=$2; shift 2; xcrun simctl terminate "$S" $B || true; xcrun simctl launch "$S" $B "$@"; sleep "$w"; xcrun simctl io "$S" screenshot "/tmp/out/$n.png"; }
-          go se-calendar 45 -shotTab 1 -AppleLanguages "(vi)" -appDarkMode light
-          go se-calendar-en 15 -shotTab 1 -AppleLanguages "(en)" -appDarkMode light
-          go se-weather 15 -shotTab 0 -AppleLanguages "(vi)" -appDarkMode light
+          shot se-weather 40 -shotTab 0 $VI
+          shot se-calendar 15 -shotTab 1 $VI
+          shot se-calendar-en 15 -shotTab 1 $EN
       - name: Push shots
         if: always()
         run: |
