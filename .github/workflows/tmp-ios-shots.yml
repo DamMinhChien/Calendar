@@ -49,6 +49,17 @@ jobs:
           shot ios-calendar-bottom 10 -shotTab 1 -shotBottom YES -appDarkMode light
           shot ios-weather-dark 15 -shotTab 0 -appDarkMode dark
           shot ios-calendar-dark 10 -shotTab 1 -appDarkMode dark
+      - name: Shoot small phone
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          B=com.damminhchien.calendar
+          S=$(xcrun simctl create small "iPhone SE (3rd generation)")
+          xcrun simctl boot "$S"; xcrun simctl bootstatus "$S" -b
+          xcrun simctl install "$S" /tmp/dd/Build/Products/Debug-iphonesimulator/Calendar.app
+          xcrun simctl launch "$S" $B -shotTab 1 -appDarkMode light; sleep 30
+          xcrun simctl terminate "$S" $B; xcrun simctl launch "$S" $B -shotTab 1 -appDarkMode light; sleep 8
+          xcrun simctl io "$S" screenshot /tmp/out/small-calendar.png
       - name: Push shots
         run: |
           cd /tmp/out && git init -q -b out && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots $GITHUB_SHA"
