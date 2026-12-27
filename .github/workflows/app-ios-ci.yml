@@ -95,3 +95,4 @@ jobs:
           name: calendar-ios-ipa
           path: mobile/iosApp/build/Calendar.ipa
           retention-days: 7
+
