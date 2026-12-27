@@ -19,11 +19,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -43,6 +50,7 @@ import com.damminhchien.calendar.ui.IconSize
 import com.damminhchien.calendar.ui.LocalPalette
 import com.damminhchien.calendar.ui.Spacing
 import com.damminhchien.calendar.ui.serifFamily
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -51,17 +59,41 @@ import org.koin.compose.koinInject
 val LocalAppDark = compositionLocalOf { false }
 
 /** Khung chung của mỗi màn: nền chuyển màu như web, đầu trang có logo, nội dung cuộn dọc. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun Page(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+internal fun Page(
+    modifier: Modifier = Modifier,
+    onRefresh: (suspend () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val palette = LocalPalette.current
     val gradient = Brush.verticalGradient(listOf(palette.gradientTop, palette.gradientMiddle, palette.background))
-    Column(
-        modifier.fillMaxSize().background(gradient).statusBarsPadding().verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.lg, vertical = Spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xl),
-    ) {
-        AppHeader()
-        content()
+    var refreshing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val body: @Composable () -> Unit = {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+        ) {
+            AppHeader()
+            content()
+        }
+    }
+    Box(modifier.fillMaxSize().background(gradient).statusBarsPadding()) {
+        if (onRefresh == null) {
+            body()
+        } else {
+            PullToRefreshBox(
+                isRefreshing = refreshing,
+                onRefresh = {
+                    scope.launch {
+                        refreshing = true
+                        onRefresh()
+                        refreshing = false
+                    }
+                },
+            ) { body() }
+        }
     }
 }
 

@@ -30,14 +30,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import calendar.shared.generated.resources.Res
 import calendar.shared.generated.resources.calendar_weekdays
 import calendar.shared.generated.resources.legend_holiday
 import calendar.shared.generated.resources.legend_lunar
 import calendar.shared.generated.resources.legend_moon
 import calendar.shared.generated.resources.legend_today
-import com.damminhchien.calendar.events.CalendarEvent
 import com.damminhchien.calendar.events.eventsOn
 import com.damminhchien.calendar.events.stickerFor
 import com.damminhchien.calendar.lunar.LunarDate
@@ -116,14 +114,13 @@ private fun Rings(modifier: Modifier = Modifier) {
 }
 
 /** Những gì một ô lịch cần biết về ngày của nó. */
-private data class CellInfo(val lunar: LunarDate, val event: CalendarEvent?, val sticker: String?, val isOff: Boolean)
+private data class CellInfo(val lunar: LunarDate, val sticker: String?, val isOff: Boolean)
 
 private fun cellInfo(date: LocalDate): CellInfo {
     val month = date.month.number
     val events = eventsOn(date.day, month, date.year).filterNot { it.isMoonMarker }
     return CellInfo(
         lunar = solarToLunar(date.day, month, date.year),
-        event = events.firstOrNull(),
         sticker = stickerFor(date.day, month, date.year),
         isOff = date.dayOfWeek == DayOfWeek.SUNDAY || events.any { it.isOffDay },
     )
@@ -145,17 +142,13 @@ private fun DayCell(day: CalendarDay, isToday: Boolean, isSelected: Boolean, onC
             .border(BorderWidth.medium, edgeColor(palette, isSelected, isToday), RoundedCornerShape(Corner.xs))
             .clickable(onClick = onClick),
     ) {
-        info.sticker?.let {
-            Text(
-                it,
-                modifier = Modifier.align(Alignment.Center).alpha(if (inMonth) Alpha.STICKER else Alpha.MUTED_TEXT),
-                fontSize = FontSize.sticker,
-            )
-        }
-        Column(Modifier.fillMaxSize().padding(Spacing.xs).alpha(if (inMonth) 1f else Alpha.MUTED_TEXT)) {
+        // Số dương, ngày âm, hình dán xếp dọc để không đè lên nhau trên ô hẹp. Tên lễ xem ở tờ lịch bên dưới.
+        Column(
+            Modifier.fillMaxSize().padding(vertical = Spacing.xs).alpha(if (inMonth) 1f else Alpha.MUTED_TEXT),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             CellNumbers(day.date.day, info, inMonth)
-            Box(Modifier.weight(1f))
-            info.event?.let { EventTag(it) }
+            info.sticker?.let { Text(it, fontSize = FontSize.md, maxLines = 1) }
         }
     }
 }
@@ -172,13 +165,13 @@ private fun edgeColor(palette: Palette, isSelected: Boolean, isToday: Boolean): 
     else -> Color.Transparent
 }
 
-/** Số ngày dương bên trái, ngày âm bên phải. */
+/** Số ngày dương, bên dưới là ngày âm. */
 @Composable
 private fun CellNumbers(day: Int, info: CellInfo, inMonth: Boolean, modifier: Modifier = Modifier) {
     val palette = LocalPalette.current
     val lunar = info.lunar
     val isMoon = lunar.day == 1 || lunar.day == FULL_MOON_DAY
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             "$day",
             fontFamily = serifFamily(),
@@ -192,24 +185,6 @@ private fun CellNumbers(day: Int, info: CellInfo, inMonth: Boolean, modifier: Mo
             color = if (isMoon) palette.accent else palette.muted,
         )
     }
-}
-
-@Composable
-private fun EventTag(event: CalendarEvent, modifier: Modifier = Modifier) {
-    val palette = LocalPalette.current
-    val shape = RoundedCornerShape(Corner.xxs)
-    Text(
-        event.shortName,
-        modifier = modifier.fillMaxWidth()
-            .background(if (event.isOffDay) palette.holidayBack else palette.accentTint, shape)
-            .border(BorderWidth.thin, if (event.isOffDay) palette.holidayLine else palette.heroLine, shape)
-            .padding(horizontal = Spacing.xxs),
-        color = if (event.isOffDay) palette.holidayInk else palette.heroAccent,
-        fontSize = FontSize.xxs,
-        fontWeight = FontWeight.SemiBold,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
 }
 
 /** Chú thích màu dưới lịch. */

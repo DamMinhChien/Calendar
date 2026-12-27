@@ -27,7 +27,7 @@
     <string name="weather_no_location">Could not get your location. Turn location on and reload.</string>
     <string name="weather_failed">Could not load the weather. Check your connection and reload.</string>
     <string name="weather_reload">Reload</string>
-    <string name="weather_source">Data: Open-Meteo.com</string>
+    <string name="weather_source">Data: Open-Meteo.com · Pull down to reload</string>
     <string name="weather_clear">Clear</string>
     <string name="weather_partly_cloudy">Partly cloudy</string>
     <string name="weather_cloudy">Cloudy</string>

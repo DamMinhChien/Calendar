@@ -4,6 +4,8 @@ import calendar.shared.generated.resources.Res
 import calendar.shared.generated.resources.whats_new_0_1_0_1
 import calendar.shared.generated.resources.whats_new_0_2_0_1
 import calendar.shared.generated.resources.whats_new_0_2_0_2
+import calendar.shared.generated.resources.whats_new_0_2_1_1
+import calendar.shared.generated.resources.whats_new_0_2_1_2
 import org.jetbrains.compose.resources.StringResource
 
 internal enum class ChangeKind { NEW, TWEAK, FIX }
@@ -16,6 +18,10 @@ internal data class Change(val kind: ChangeKind, val text: StringResource)
  * không hiện bảng.
  */
 private val CATALOG: Map<String, List<Change>> = mapOf(
+    "0.2.1" to listOf(
+        Change(ChangeKind.FIX, Res.string.whats_new_0_2_1_1),
+        Change(ChangeKind.TWEAK, Res.string.whats_new_0_2_1_2),
+    ),
     "0.2.0" to listOf(
         Change(ChangeKind.TWEAK, Res.string.whats_new_0_2_0_1),
         Change(ChangeKind.NEW, Res.string.whats_new_0_2_0_2),

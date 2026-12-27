@@ -36,7 +36,8 @@ internal fun CalendarScreen() {
     fun show(month: YearMonth) {
         if (month >= state.startMonth && month <= state.endMonth) scope.launch { state.animateScrollToMonth(month) }
     }
-    Page {
+    val actions = LocalAppActions.current
+    Page(onRefresh = { refreshWeather(actions) }) {
         // Thanh tháng, vòng lò xo và lưới dính liền thành một cuốn lịch nên không chèn khoảng hở.
         Column {
             MonthBar(

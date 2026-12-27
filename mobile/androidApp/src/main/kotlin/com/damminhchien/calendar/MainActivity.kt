@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -28,9 +29,12 @@ import com.damminhchien.calendar.whatsnew.WhatsNewStore
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 
+private const val RECHECK_MILLIS = 15 * 60 * 1000L
+
 class MainActivity : ComponentActivity() {
     /** Bản mới do lần tự kiểm tra tìm thấy, chờ người dùng xem. */
     private var availableUpdate by mutableStateOf<ReleaseInfo?>(null)
+    private var lastUpdateCheck = 0L
     private val updateChecker by lazy { UpdateChecker(appVersion) }
     private val appVersion: String
         get() = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
@@ -63,7 +67,6 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             if (!locationGranted) locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
             handleIntent(intent)
-            if (store.settings.value.autoCheckUpdate) checkUpdateNow()
         }
         updateNotifications.start(store)
         setContent {
@@ -88,6 +91,17 @@ class MainActivity : ComponentActivity() {
                     openUrl = { url -> startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) },
                 ),
             )
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Mở lại app đang chạy nền cũng hỏi, không chỉ lúc khởi động; cách nhau ít nhất RECHECK_MILLIS.
+        val now = SystemClock.elapsedRealtime()
+        val due = lastUpdateCheck == 0L || now - lastUpdateCheck >= RECHECK_MILLIS
+        if (due && get<SettingsStore>().settings.value.autoCheckUpdate) {
+            lastUpdateCheck = now
+            checkUpdateNow()
         }
     }
 
