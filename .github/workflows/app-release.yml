@@ -1,6 +1,7 @@
 name: App Release
 
-# Đánh tag dạng app-v1.2.3 (hoặc app-v1.2.3-beta.1) là tự build, ký và đăng APK lên GitHub Releases.
+# Đánh tag dạng app-v1.2.3 (hoặc app-v1.2.3-beta.1) là tự build, ký và đăng APK lên GitHub Releases,
+# sau đó build thêm IPA iOS chưa ký (job ios) vào cùng bản phát hành.
 on:
   push:
     tags: ["app-v*"]
@@ -17,6 +18,8 @@ jobs:
     name: Build, ký và phát hành
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -120,3 +123,44 @@ jobs:
               --title "Calendar ${GITHUB_REF_NAME}" \
               $notesFlag --generate-notes $flags
           fi
+
+  # Chạy sau khi APK đã lên Release, nên lỗi iOS không chặn Android. Chạy lại riêng job này được.
+  ios:
+    name: IPA iOS (chưa ký)
+    needs: release
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Cài XcodeGen
+        run: brew install xcodegen
+
+      - name: Build framework CalendarCore cho iPhone
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew :core:linkReleaseFrameworkIosArm64 && exit 0
+            echo "::warning::Lần $attempt thất bại (có thể do Maven Central giới hạn tốc độ 429), thử lại sau $((attempt * 30))s"
+            sleep $((attempt * 30))
+          done
+          exit 1
+
+      - name: Build và đóng gói IPA chưa ký
+        env:
+          VERSION: ${{ needs.release.outputs.version }}
+        run: bash iosApp/scripts/package-ipa.sh "$VERSION"
+
+      - name: Đăng IPA lên cùng GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          ipa="calendar-${VERSION}-unsigned.ipa"
+          gh release upload "${GITHUB_REF_NAME}" "$ipa" "$ipa.sha256" --clobber

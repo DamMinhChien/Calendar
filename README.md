@@ -27,7 +27,7 @@
 ## Cài đặt
 
 - **Android 9+:** tải `calendar-<phiên bản>.apk` ở [Releases](https://github.com/DamMinhChien/Calendar/releases/latest), mở tệp và cho phép cài từ nguồn này.
-- **iOS 16+:** hiện chỉ có bản cho máy giả lập (tệp IPA ở Artifacts của workflow iOS CI), chưa cài được lên iPhone.
+- **iOS 16+:** từ bản phát hành kế tiếp có `calendar-<phiên bản>-unsigned.ipa`, chưa ký nên phải ký lại mới cài được lên iPhone ([chi tiết](mobile/README.md#ipa-ios-chưa-ký)).
 
 Kiểm tra tệp tải về: `sha256sum -c calendar-<phiên bản>.apk.sha256`.
 
