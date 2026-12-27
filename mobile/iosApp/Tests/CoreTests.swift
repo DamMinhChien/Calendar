@@ -15,10 +15,10 @@ final class CoreTests: XCTestCase {
 
     func testCheckReleasesFindsNewerAppRelease() throws {
         let json = #"[{"tag_name":"app-v0.3.0","html_url":"https://example.com/r","draft":false,"prerelease":false,"assets":[],"body":""}]"#
-        let result = UpdateCheckKt.checkReleases(json: json, currentVersion: "0.2.1")
-        let available = try XCTUnwrap(result as? UpdateResultAvailable)
-        XCTAssertEqual(available.release_.version, "0.3.0")
-        XCTAssertFalse(UpdateCheckKt.checkReleases(json: json, currentVersion: "0.3.0") is UpdateResultAvailable)
+        let newer = try XCTUnwrap(NewerReleaseKt.newerRelease(json: json, currentVersion: "0.2.1"))
+        XCTAssertEqual(newer.version, "0.3.0")
+        XCTAssertEqual(newer.pageUrl, "https://example.com/r")
+        XCTAssertNil(NewerReleaseKt.newerRelease(json: json, currentVersion: "0.3.0"))
     }
 
     func testWeatherIsKeptAfterFailedReloadAndExpiresAfterAnHour() throws {
