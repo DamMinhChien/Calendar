@@ -1,18 +1,6 @@
 import SwiftUI
 import CalendarCore
 
-private func loadWeather(_ place: Coordinates) async -> Weather? {
-    guard let url = URL(string: WeatherKt.weatherUrl(place: place)),
-          let (data, _) = try? await URLSession.shared.data(from: url),
-          let json = String(data: data, encoding: .utf8) else { return nil }
-    return WeatherKt.parseWeather(json: json)
-}
-
-private let kindLabels = [
-    "CLEAR": "Trời quang", "PARTLY_CLOUDY": "Ít mây", "CLOUDY": "Nhiều mây", "FOG": "Sương mù", "DRIZZLE": "Mưa phun",
-    "RAIN": "Mưa", "SNOW": "Tuyết", "SHOWERS": "Mưa rào", "THUNDERSTORM": "Dông",
-]
-
 /// Trên: thời tiết nơi đang đứng. Dưới: thời tiết ở quê.
 struct WeatherScreen: View {
     @StateObject private var location = LocationProvider()
@@ -21,34 +9,40 @@ struct WeatherScreen: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section("Nơi bạn đang đứng") { here }
-                Section("Quê: Cường Lợi, Thái Nguyên") {
-                    if let home {
-                        WeatherDetails(weather: home)
-                    } else if homeFailed {
-                        Text("Không tải được thời tiết.")
-                    } else {
-                        ProgressView()
-                    }
-                }
-                Section {
-                    Text("Dữ liệu: Open-Meteo.com").font(.footnote).foregroundStyle(.secondary)
+        Page {
+            card("Nơi bạn đang đứng") { here }
+            card("Quê: Cường Lợi, Thái Nguyên") {
+                if let home {
+                    WeatherDetails(weather: home)
+                } else if homeFailed {
+                    Text("Không tải được thời tiết.")
+                } else {
+                    ProgressView()
                 }
             }
-            .navigationTitle("Thời tiết")
-            .toolbar {
+            HStack {
+                Text("Dữ liệu: Open-Meteo.com").font(.sans(12)).foregroundStyle(Palette.muted)
+                Spacer()
                 Button("Tải lại") {
                     location.refresh()
                     Task { await loadHome() }
                 }
+                .font(.sans(14, .semibold))
             }
         }
         .task {
             location.refresh()
             await loadHome()
         }
+    }
+
+    private func card<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(.serif(18))
+            content()
+        }
+        .padding(16)
+        .paperCard(Palette.hero)
     }
 
     @ViewBuilder private var here: some View {
@@ -91,19 +85,6 @@ private struct HereWeather: View {
         .task {
             weather = await loadWeather(place)
             failed = weather == nil
-        }
-    }
-}
-
-private struct WeatherDetails: View {
-    let weather: Weather
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("\(Int(weather.temperature.rounded()))°C").font(.system(size: 44, weight: .bold))
-            Text(kindLabels[weather.kind.name] ?? "").font(.title3)
-            Text("Cảm giác như \(Int(weather.feelsLike.rounded()))°C · Cao \(Int(weather.max.rounded()))° · Thấp \(Int(weather.min.rounded()))°")
-            Text("Độ ẩm \(weather.humidity)% · Gió \(Int(weather.windSpeed.rounded())) km/h")
         }
     }
 }

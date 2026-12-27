@@ -24,6 +24,14 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Dùng vị trí để xem thời tiết nơi bạn đang đứng.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>be_vietnam_regular.ttf</string>
+		<string>be_vietnam_medium.ttf</string>
+		<string>be_vietnam_semibold.ttf</string>
+		<string>be_vietnam_bold.ttf</string>
+		<string>lora_semibold.ttf</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

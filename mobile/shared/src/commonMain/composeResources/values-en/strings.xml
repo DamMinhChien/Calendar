@@ -28,8 +28,6 @@
     <string name="weather_failed">Could not load the weather. Check your connection and reload.</string>
     <string name="weather_reload">Reload</string>
     <string name="weather_source">Data: Open-Meteo.com</string>
-    <string name="weather_details">Feels like %1$d°C · High %2$d° · Low %3$d°\nHumidity %4$d% · Wind %5$d km/h</string>
-    <string name="weather_rain_chance">Chance of rain today %1$d%</string>
     <string name="weather_clear">Clear</string>
     <string name="weather_partly_cloudy">Partly cloudy</string>
     <string name="weather_cloudy">Cloudy</string>
@@ -39,12 +37,31 @@
     <string name="weather_snow">Snow</string>
     <string name="weather_showers">Showers</string>
     <string name="weather_thunderstorm">Thunderstorm</string>
-    <string name="calendar_month_title">%1$d/%2$d</string>
     <string name="calendar_previous">Previous month</string>
     <string name="calendar_next">Next month</string>
-    <string name="calendar_lunar">Lunar: %1$d/%2$d%3$s, year %4$s</string>
     <string name="calendar_leap"> (leap)</string>
-    <string name="calendar_can_chi">Day %1$s, month %2$s</string>
+    <string name="app_title">Lunar Calendar</string>
+    <string name="calendar_month_title">%1$d/%2$d</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_month">Month %1$d</string>
+    <string name="calendar_year">Year %1$d</string>
+    <string name="calendar_month_short">M%1$d</string>
+    <string name="calendar_lunar_months">Lunar month %1$s · year %2$s</string>
+    <string name="calendar_lunar_label">Lunar</string>
+    <string name="legend_today">Today</string>
+    <string name="legend_holiday">Sunday / holiday</string>
+    <string name="legend_moon">1st, 15th lunar</string>
+    <string name="legend_lunar">Lunar day</string>
+    <string name="upcoming_title">Upcoming</string>
+    <string name="upcoming_days">in %1$d days</string>
+    <string name="weather_next_hours">Next 24 hours</string>
+    <string name="weather_next_days">Next 7 days</string>
+    <string name="weather_feels">Feels %1$d°C</string>
+    <string name="weather_humidity">%1$d% humidity</string>
+    <string name="weather_rain_amount">%1$s mm</string>
+    <string name="weather_wind">%1$d km/h</string>
+    <string name="weather_uv">UV %1$s</string>
+    <string name="weather_rain_chance">%1$d% chance of rain</string>
     <string-array name="calendar_weekdays">
         <item>Mon</item>
         <item>Tue</item>
@@ -53,5 +70,14 @@
         <item>Fri</item>
         <item>Sat</item>
         <item>Sun</item>
+    </string-array>
+    <string-array name="calendar_weekday_names">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
     </string-array>
 </resources>

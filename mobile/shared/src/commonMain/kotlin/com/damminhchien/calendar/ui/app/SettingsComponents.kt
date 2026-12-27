@@ -14,7 +14,6 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,10 +25,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.damminhchien.calendar.settings.AppSettings
-import com.damminhchien.calendar.ui.Alpha
 import com.damminhchien.calendar.ui.ControlSize
 import com.damminhchien.calendar.ui.Corner
 import com.damminhchien.calendar.ui.IconSize
+import com.damminhchien.calendar.ui.LocalPalette
 import com.damminhchien.calendar.ui.Spacing
 
 /** Hàm sửa cài đặt: nhận bản biến đổi, lưu kết quả. */
@@ -66,7 +65,7 @@ internal fun Group(title: String) {
         title,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 36.dp, top = Spacing.xxxl, bottom = Spacing.md),
+        modifier = Modifier.padding(start = Spacing.xl, bottom = Spacing.md),
     )
 }
 
@@ -82,25 +81,15 @@ internal class CardItems {
 @Composable
 internal fun SettingsCard(title: String, build: CardItems.() -> Unit) {
     val items = CardItems().apply(build).list
-    val dark = LocalAppDark.current
     // Tiêu đề nhóm và thẻ gói chung một Column để mỗi mục cài đặt chỉ là một khối UI gốc.
     Column {
         Group(title)
-        Surface(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl),
-            shape = RoundedCornerShape(Corner.xxl),
-            color = if (dark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface,
-        ) {
-            Column {
-                items.forEachIndexed { index, content ->
-                    if (index > 0) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(start = 72.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = Alpha.MUTED_TEXT),
-                        )
-                    }
-                    content()
+        PaperCard {
+            items.forEachIndexed { index, content ->
+                if (index > 0) {
+                    HorizontalDivider(modifier = Modifier.padding(start = 72.dp), color = LocalPalette.current.lineSoft)
                 }
+                content()
             }
         }
     }

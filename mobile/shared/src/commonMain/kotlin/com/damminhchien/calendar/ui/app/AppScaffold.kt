@@ -30,6 +30,7 @@ import calendar.shared.generated.resources.nav_calendar
 import calendar.shared.generated.resources.nav_settings
 import calendar.shared.generated.resources.nav_weather
 import com.damminhchien.calendar.settings.SettingsStore
+import com.damminhchien.calendar.ui.LocalPalette
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
@@ -82,7 +83,7 @@ internal fun AppScaffold() {
             // Mỗi màn tự chừa thanh trạng thái, thanh dưới tự chừa thanh điều hướng.
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             bottomBar = {
-                NavigationBar {
+                NavigationBar(containerColor = LocalPalette.current.surface) {
                     TabItem(WeatherTab, Icons.Outlined.WbSunny)
                     TabItem(CalendarTab, Icons.Outlined.CalendarMonth)
                     TabItem(SettingsTab, Icons.Outlined.Settings)

@@ -1,82 +1,240 @@
 import SwiftUI
 import CalendarCore
 
-private let weekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+private let weekdays = ["Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật"]
+private let gregorian = Calendar(identifier: .gregorian)
 
-private func lunarDate(_ date: Date) -> (solar: DateComponents, lunar: LunarDate) {
-    let parts = Calendar(identifier: .gregorian).dateComponents([.day, .month, .year], from: date)
-    let lunar = LunarCalendarKt.solarToLunar(day: Int32(parts.day!), month: Int32(parts.month!), year: Int32(parts.year!))
-    return (parts, lunar)
+private struct DayInfo {
+    let day: Int32
+    let month: Int32
+    let year: Int32
+    let lunar: LunarDate
+    let events: [CalendarEvent]
+
+    init(_ date: Date) {
+        let parts = gregorian.dateComponents([.day, .month, .year], from: date)
+        day = Int32(parts.day!)
+        month = Int32(parts.month!)
+        year = Int32(parts.year!)
+        lunar = LunarCalendarKt.solarToLunar(day: day, month: month, year: year)
+        events = CalendarEventsKt.eventsOn(day: day, month: month, year: year)
+    }
+
+    var realEvents: [CalendarEvent] { events.filter { !$0.isMoonMarker } }
 }
 
-/// Lịch tháng dương kèm âm lịch.
+/// Bố cục như trang web: thanh tháng xanh, lưới lịch giấy, tờ lịch xé, mục sắp tới.
 struct CalendarScreen: View {
-    private let calendar = Calendar(identifier: .gregorian)
     @State private var month = Date()
     @State private var selected = Date()
 
-    private var days: [Date?] {
-        let start = calendar.date(from: calendar.dateComponents([.year, .month], from: month))!
-        let leading = (calendar.component(.weekday, from: start) + 5) % 7
-        let count = calendar.range(of: .day, in: .month, for: start)!.count
-        return Array(repeating: nil, count: leading) + (0..<count).map { calendar.date(byAdding: .day, value: $0, to: start) }
+    private var monthStart: Date {
+        gregorian.date(from: gregorian.dateComponents([.year, .month], from: month))!
+    }
+
+    private var days: [Date] {
+        let start = monthStart
+        let leading = (gregorian.component(.weekday, from: start) + 5) % 7
+        let count = gregorian.range(of: .day, in: .month, for: start)!.count
+        let total = (leading + count + 6) / 7 * 7
+        return (0..<total).map { gregorian.date(byAdding: .day, value: $0 - leading, to: start)! }
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 12) {
-                    HStack {
-                        Button { move(-1) } label: { Image(systemName: "chevron.left") }
-                        Spacer()
-                        Text("Tháng \(String(calendar.component(.month, from: month)))/\(String(calendar.component(.year, from: month)))").font(.title2)
-                        Spacer()
-                        Button { move(1) } label: { Image(systemName: "chevron.right") }
-                    }
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 7), spacing: 8) {
-                        ForEach(weekdays, id: \.self) { Text($0).font(.caption).foregroundStyle(.secondary) }
-                        ForEach(Array(days.enumerated()), id: \.offset) { _, day in
-                            if let day {
-                                cell(day)
-                            } else {
-                                Color.clear
-                            }
-                        }
-                    }
-                    details
-                }
-                .padding()
+        Page {
+            VStack(spacing: 0) {
+                monthBar
+                grid
             }
-            .navigationTitle("Lịch")
+            .background(Palette.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .shadow(color: .black.opacity(0.1), radius: 6, y: 3)
+            legend
+            dayPad
+            upcoming
         }
     }
 
-    private func cell(_ day: Date) -> some View {
-        let value = lunarDate(day)
-        return VStack {
-            Text("\(value.solar.day!)").fontWeight(calendar.isDateInToday(day) ? .bold : .regular)
-            Text(value.lunar.day == 1 ? "1/\(value.lunar.month)" : "\(value.lunar.day)").font(.caption2).foregroundStyle(.secondary)
+    private var monthBar: some View {
+        let first = DayInfo(monthStart)
+        let last = DayInfo(gregorian.date(byAdding: DateComponents(month: 1, day: -1), to: monthStart)!)
+        let range = first.lunar.month == last.lunar.month ? "\(first.lunar.month)" : "\(first.lunar.month) - \(last.lunar.month)"
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Tháng \(String(first.month)), \(String(first.year))").font(.serif(24))
+            Text("Tháng \(range) Âm lịch · năm \(LunarCalendarKt.canChiYear(year: first.lunar.year))").font(.sans(12)).opacity(0.85)
+            HStack(spacing: 8) {
+                barButton { move(-1) } label: { Image(systemName: "chevron.left") }
+                barButton(filled: true) {
+                    selected = Date()
+                    month = Date()
+                } label: { Text("Hôm nay").font(.sans(12, .semibold)) }
+                barButton { move(1) } label: { Image(systemName: "chevron.right") }
+                Spacer()
+                DatePicker("Chọn ngày", selection: Binding(get: { selected }, set: { selected = $0; month = $0 }), displayedComponents: .date)
+                    .labelsHidden()
+                    .colorScheme(.dark)
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .background(calendar.isDate(day, inSameDayAs: selected) ? Color.accentColor.opacity(0.2) : .clear)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .onTapGesture { selected = day }
-    }
-
-    private var details: some View {
-        let value = lunarDate(selected)
-        let solar = value.solar
-        let lunar = value.lunar
-        let dayName = LunarCalendarKt.canChiDay(day: Int32(solar.day!), month: Int32(solar.month!), year: Int32(solar.year!))
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("\(String(solar.day!))/\(String(solar.month!))/\(String(solar.year!))").font(.headline)
-            Text("Âm lịch: \(lunar.day)/\(lunar.month)\(lunar.leap ? " (nhuận)" : ""), năm \(LunarCalendarKt.canChiYear(year: lunar.year))")
-            Text("Ngày \(dayName), tháng \(LunarCalendarKt.canChiMonth(date: lunar))").foregroundStyle(.secondary)
-        }
+        .foregroundStyle(.white)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.topBar)
+    }
+
+    private func barButton<Label: View>(filled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label) -> some View {
+        Button(action: action) {
+            label()
+                .foregroundStyle(filled ? Palette.topBar : .white)
+                .padding(.horizontal, 12)
+                .frame(height: 34)
+                .background(filled ? Color.white : Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.55)))
+        }
+    }
+
+    private var grid: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 1), count: 7)
+        return VStack(spacing: 0) {
+            LazyVGrid(columns: columns, spacing: 0) {
+                ForEach(weekdays.indices, id: \.self) { index in
+                    Text(weekdays[index])
+                        .font(.sans(10, .semibold))
+                        .foregroundStyle(index == 6 ? Palette.accent : Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.vertical, 8)
+                }
+            }
+            LazyVGrid(columns: columns, spacing: 1) {
+                ForEach(days, id: \.self) { cell($0) }
+            }
+            .background(Palette.line)
+        }
+    }
+
+    private func cell(_ date: Date) -> some View {
+        let info = DayInfo(date)
+        let inMonth = gregorian.isDate(date, equalTo: monthStart, toGranularity: .month)
+        let isToday = gregorian.isDateInToday(date)
+        let isOff = gregorian.component(.weekday, from: date) == 1 || info.realEvents.contains { $0.isOffDay }
+        let isMoon = info.lunar.day == 1 || info.lunar.day == 15
+        return ZStack {
+            if let sticker = CalendarEventsKt.stickerFor(day: info.day, month: info.month, year: info.year) {
+                Text(sticker).font(.system(size: 30)).opacity(inMonth ? 0.8 : 0.4)
+            }
+            VStack(spacing: 0) {
+                HStack(alignment: .top) {
+                    Text("\(info.day)").font(.serif(17)).foregroundStyle(isOff && inMonth ? Palette.accent : Palette.ink)
+                    Spacer(minLength: 0)
+                    Text(info.lunar.day == 1 ? "1/\(info.lunar.month)" : "\(info.lunar.day)")
+                        .font(.sans(10, isMoon ? .semibold : .medium))
+                        .foregroundStyle(isMoon ? Palette.accent : Palette.muted)
+                }
+                Spacer(minLength: 0)
+                if let event = info.realEvents.first {
+                    Text(event.shortName)
+                        .font(.sans(9, .semibold))
+                        .lineLimit(1)
+                        .foregroundStyle(event.isOffDay ? Palette.holidayInk : Palette.heroAccent)
+                        .frame(maxWidth: .infinity)
+                        .background(event.isOffDay ? Palette.holidayBack : Palette.accentTint, in: RoundedRectangle(cornerRadius: 3))
+                }
+            }
+            .padding(3)
+            .opacity(inMonth ? 1 : 0.5)
+        }
+        .frame(height: 70)
+        .background(isToday ? Palette.today : inMonth ? Palette.surface : Palette.otherMonth)
+        .overlay(Rectangle().stroke(Palette.accent, lineWidth: gregorian.isDate(date, inSameDayAs: selected) ? 1.5 : 0))
+        .contentShape(Rectangle())
+        .onTapGesture { selected = date }
+    }
+
+    private var legend: some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 5) {
+                Circle().fill(Palette.today).frame(width: 12, height: 12)
+                Text("Hôm nay")
+            }
+            legendItem("12", Palette.accent, "Chủ nhật / Lễ")
+            legendItem("1/11", Palette.accent, "Mùng 1, Rằm")
+            legendItem("12", Palette.ink, "Ngày âm")
+        }
+        .font(.sans(11))
+        .foregroundStyle(Palette.muted)
+    }
+
+    private func legendItem(_ sample: String, _ color: Color, _ label: String) -> some View {
+        HStack(spacing: 4) {
+            Text(sample).font(.sans(11, .bold)).foregroundStyle(color)
+            Text(label)
+        }
+    }
+
+    private var dayPad: some View {
+        let info = DayInfo(selected)
+        let weekday = weekdays[(gregorian.component(.weekday, from: selected) + 5) % 7]
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading) {
+                    Text(weekday).foregroundStyle(Palette.heroSoft)
+                    Text("\(info.day)").font(.serif(48))
+                    Text("\(String(info.day))/\(String(info.month))/\(String(info.year))").foregroundStyle(Palette.heroSoft)
+                }
+                Spacer()
+                VStack(alignment: .trailing) {
+                    Text("ÂM LỊCH").font(.sans(11, .semibold)).foregroundStyle(Palette.heroSoft)
+                    Text("\(info.lunar.day)").font(.serif(34)).foregroundStyle(Palette.heroAccent)
+                    Text("Tháng \(info.lunar.month)\(info.lunar.leap ? " (nhuận)" : "") · \(LunarCalendarKt.canChiYear(year: info.lunar.year))")
+                        .foregroundStyle(Palette.heroSoft)
+                }
+            }
+            Rectangle().fill(Palette.heroLine).frame(height: 1)
+            Text("\(LunarCalendarKt.canChiDay(day: info.day, month: info.month, year: info.year)) · \(LunarCalendarKt.canChiMonth(date: info.lunar))")
+                .font(.sans(14, .semibold))
+            ForEach(info.events, id: \.id) { event in
+                Text("\(event.icon) \(event.name)").font(.sans(13, .semibold)).foregroundStyle(Palette.heroAccent)
+            }
+        }
+        .padding(16)
+        .paperCard(Palette.hero)
+    }
+
+    private var upcoming: some View {
+        let now = DayInfo(Date())
+        let items = CalendarEventsKt.upcomingEvents(day: now.day, month: now.month, year: now.year, daysAhead: 60, limit: 3)
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Sắp tới").font(.serif(18))
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                Divider()
+                HStack(spacing: 12) {
+                    VStack {
+                        Text("\(item.day)").font(.serif(20)).foregroundStyle(item.event.isOffDay ? Palette.accent : Palette.ink)
+                        Text("Th\(item.month)").font(.sans(10)).foregroundStyle(Palette.muted)
+                    }
+                    .frame(width: 40)
+                    Text("\(item.event.icon) \(item.event.shortName)").font(.sans(13, .medium))
+                    Spacer()
+                    Text(item.daysUntil == 0 ? "Hôm nay" : "\(item.daysUntil) ngày")
+                        .font(.sans(11))
+                        .foregroundStyle(Palette.muted)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Palette.chip, in: RoundedRectangle(cornerRadius: 6))
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    let parts = DateComponents(year: Int(item.year), month: Int(item.month), day: Int(item.day))
+                    selected = gregorian.date(from: parts)!
+                    month = selected
+                }
+            }
+        }
+        .padding(16)
+        .paperCard()
     }
 
     private func move(_ offset: Int) {
-        month = calendar.date(byAdding: .month, value: offset, to: month)!
+        month = gregorian.date(byAdding: .month, value: offset, to: monthStart)!
     }
 }

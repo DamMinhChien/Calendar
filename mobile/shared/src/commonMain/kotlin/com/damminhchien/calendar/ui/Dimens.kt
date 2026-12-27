@@ -53,6 +53,13 @@ object ControlSize {
 
     /** Rộng cố định của nhãn MỚI / CHỈNH / SỬA để chữ các dòng thẳng cột. */
     val tagWidth = 60.dp
+
+    val logo = 36.dp
+    val headerButton = 38.dp
+    val dayCell = 74.dp
+    val rings = 20.dp
+    val hourChart = 96.dp
+    val dayColumn = 72.dp
 }
 
 /** Độ dày viền: thường và nổi bật (mục đang chọn). */
@@ -76,4 +83,9 @@ object FontSize {
     val emoji = 26.sp
     val emojiLarge = 28.sp
     val display = 30.sp
+    val month = 24.sp
+    val lunarBig = 34.sp
+    val dayBig = 48.sp
+    val temperature = 40.sp
+    val sticker = 34.sp
 }

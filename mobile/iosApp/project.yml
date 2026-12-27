@@ -33,6 +33,11 @@ targets:
     platform: iOS
     sources:
       - path: App
+      # Phông chữ và logo dùng chung với app Android và web.
+      - path: ../shared/src/commonMain/composeResources/font
+        buildPhase: resources
+      - path: ../../public/logo.png
+        buildPhase: resources
     settings:
       groups: [CoreFramework]
       base:

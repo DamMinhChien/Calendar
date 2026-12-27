@@ -34,6 +34,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.kotlinx.datetime)
             api(libs.kotlinx.coroutines.core)
             api(libs.multiplatform.settings)
             api(libs.koin.core)

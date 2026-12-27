@@ -106,7 +106,7 @@ ktlint:
 Compose:
   CompositionLocalAllowlist:
     active: true
-    allowedCompositionLocals: LocalAppActions,LocalAppDark
+    allowedCompositionLocals: LocalAppActions,LocalAppDark,LocalPalette
   ModifierMissing:
     active: true
   StateParam:
