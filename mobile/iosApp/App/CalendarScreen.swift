@@ -67,12 +67,10 @@ struct CalendarScreen: View {
                 barButton(filled: true) {
                     selected = Date()
                     month = Date()
-                } label: { Text("Hôm nay").font(.sans(12, .semibold)) }
+                } label: { Text("Hôm nay").font(.sans(12, .semibold)).fixedSize() }
                 barButton { move(1) } label: { Image(systemName: "chevron.right") }
-                Spacer()
-                DatePicker("Chọn ngày", selection: Binding(get: { selected }, set: { selected = $0; month = $0 }), displayedComponents: .date)
-                    .labelsHidden()
-                    .colorScheme(.dark)
+                barMenu("Tháng", value: Int(first.month), options: Array(1...12)) { show(month: $0, year: Int(first.year)) }
+                barMenu("Năm", value: Int(first.year), options: Array(1950...2050)) { show(month: Int(first.month), year: $0) }
             }
         }
         .foregroundStyle(.white)
@@ -89,6 +87,24 @@ struct CalendarScreen: View {
                 .frame(height: 34)
                 .background(filled ? Color.white : Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.55)))
+        }
+    }
+
+    private func barMenu(_ title: String, value: Int, options: [Int], onSelect: @escaping (Int) -> Void) -> some View {
+        Menu {
+            Picker(title, selection: Binding(get: { value }, set: onSelect)) {
+                ForEach(options, id: \.self) { Text("\(title) \(String($0))").tag($0) }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text("\(title) \(String(value))").font(.sans(12, .semibold)).fixedSize()
+                Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8)
+            .frame(height: 34)
+            .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.55)))
         }
     }
 
@@ -145,7 +161,7 @@ struct CalendarScreen: View {
         }
         .frame(height: 70)
         .background(isToday ? Palette.today : inMonth ? Palette.surface : Palette.otherMonth)
-        .overlay(Rectangle().stroke(Palette.accent, lineWidth: gregorian.isDate(date, inSameDayAs: selected) ? 1.5 : 0))
+        .overlay(Rectangle().strokeBorder(Palette.accent, lineWidth: gregorian.isDate(date, inSameDayAs: selected) ? 1.5 : 0))
         .contentShape(Rectangle())
         .onTapGesture { selected = date }
     }
@@ -232,6 +248,10 @@ struct CalendarScreen: View {
         }
         .padding(16)
         .paperCard()
+    }
+
+    private func show(month newMonth: Int, year: Int) {
+        month = gregorian.date(from: DateComponents(year: year, month: newMonth, day: 1))!
     }
 
     private func move(_ offset: Int) {

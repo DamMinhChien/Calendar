@@ -85,6 +85,10 @@ struct Page<Content: View>: View {
             .padding(12)
         }
         .modifier(ShotAnchor())
+        // Che nội dung cuộn dưới thanh trạng thái.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Color.clear.frame(height: 0).background(Palette.gradientTop, ignoresSafeAreaEdges: .top)
+        }
         .foregroundStyle(Palette.ink)
         .font(.sans(14))
         .background(
@@ -98,9 +102,12 @@ extension View {
     /// Thẻ giấy: bo 16, viền mảnh, bóng nhẹ.
     func paperCard(_ color: Color = Palette.surface) -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
-            .background(color, in: RoundedRectangle(cornerRadius: 16))
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(color)
+                    .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
+            )
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Palette.line))
-            .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
     }
 }
 

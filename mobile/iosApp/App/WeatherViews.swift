@@ -83,7 +83,7 @@ struct WeatherDetails: View {
                 ForEach(Array(weather.days.enumerated()), id: \.offset) { _, day in
                     VStack(spacing: 4) {
                         Text("\(day.day)/\(day.month)").font(.sans(12)).foregroundStyle(Palette.muted)
-                        WeatherIcon(kind: day.kind, size: 22)
+                        WeatherIcon(kind: day.kind, size: 22).frame(height: 28)
                         Text("\(degrees(day.max))°").font(.sans(14, .bold))
                         Text("\(degrees(day.min))°").font(.sans(12)).foregroundStyle(Palette.muted)
                     }
@@ -106,21 +106,27 @@ private struct HourChart: View {
                 let points = points(in: proxy.size)
                 Path { path in
                     path.move(to: points[0])
-                    for (from, to) in zip(points, points.dropFirst()) {
-                        let middle = (from.x + to.x) / 2
-                        path.addCurve(to: to, control1: CGPoint(x: middle, y: from.y), control2: CGPoint(x: middle, y: to.y))
+                    // Catmull-Rom: đường cong mượt đi qua mọi điểm.
+                    for index in 1..<points.count {
+                        let from = points[index - 1], to = points[index]
+                        let before = points[max(index - 2, 0)], after = points[min(index + 1, points.count - 1)]
+                        path.addCurve(
+                            to: to,
+                            control1: CGPoint(x: from.x + (to.x - before.x) / 6, y: from.y + (to.y - before.y) / 6),
+                            control2: CGPoint(x: to.x - (after.x - from.x) / 6, y: to.y - (after.y - from.y) / 6)
+                        )
                     }
                 }
-                .stroke(Palette.warm, lineWidth: 3)
+                .stroke(Palette.warm, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             }
             .frame(height: 80)
-            HStack {
+            HStack(spacing: 0) {
                 ForEach(Array(hours.enumerated()).filter { $0.offset % 4 == 0 }, id: \.offset) { item in
-                    VStack {
+                    VStack(alignment: .leading) {
                         Text("\(degrees(item.element.temperature))°").font(.sans(12, .semibold))
                         Text("\(item.element.hour)h").font(.sans(11)).foregroundStyle(Palette.heroSoft)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -132,7 +138,7 @@ private struct HourChart: View {
         let span = max((values.max() ?? 0) - low, 1)
         return values.enumerated().map { index, value in
             CGPoint(
-                x: size.width * CGFloat(index) / CGFloat(values.count - 1),
+                x: size.width * CGFloat(index) / CGFloat(values.count),
                 y: 8 + (size.height - 16) * CGFloat(1 - (value - low) / span)
             )
         }
