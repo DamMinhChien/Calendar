@@ -2,7 +2,7 @@ name: App iOS CI
 
 on:
   push:
-    branches: [main, dev, ui, ui-ios]
+    branches: [main, dev]
     paths: ["mobile/**", ".github/workflows/app-ios-ci.yml"]
   pull_request:
     branches: [main, dev]

@@ -56,7 +56,7 @@ object ControlSize {
 
     val logo = 36.dp
     val headerButton = 38.dp
-    val dayCell = 74.dp
+    val dayCell = 70.dp
     val rings = 20.dp
     val hourChart = 96.dp
     val dayColumn = 72.dp

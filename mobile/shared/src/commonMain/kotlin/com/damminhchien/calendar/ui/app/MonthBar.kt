@@ -31,11 +31,9 @@ import androidx.compose.ui.text.font.FontWeight
 import calendar.shared.generated.resources.Res
 import calendar.shared.generated.resources.calendar_lunar_months
 import calendar.shared.generated.resources.calendar_month
-import calendar.shared.generated.resources.calendar_month_title
 import calendar.shared.generated.resources.calendar_next
 import calendar.shared.generated.resources.calendar_previous
 import calendar.shared.generated.resources.calendar_today
-import calendar.shared.generated.resources.calendar_year
 import com.damminhchien.calendar.lunar.canChiYear
 import com.damminhchien.calendar.lunar.solarToLunar
 import com.damminhchien.calendar.ui.Alpha
@@ -65,28 +63,32 @@ internal fun MonthBar(month: YearMonth, years: IntRange, onShow: (YearMonth) -> 
         color = palette.topBar,
         contentColor = Color.White,
     ) {
-        Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(
-                stringResource(Res.string.calendar_month_title, number, month.year),
-                fontFamily = serifFamily(),
-                fontSize = FontSize.month,
-            )
-            Text(lunarRange(month), fontSize = FontSize.sm, color = Color.White.copy(alpha = Alpha.ON_TOP_BAR))
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 BarButton(onClick = { onShow(month.minusMonths(1)) }) {
                     Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(Res.string.calendar_previous))
                 }
-                BarButton(onClick = onToday, filled = true) {
-                    Text(stringResource(Res.string.calendar_today), fontWeight = FontWeight.SemiBold, fontSize = FontSize.sm)
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally)) {
+                    Picker(stringResource(Res.string.calendar_month, number), months, { stringResource(Res.string.calendar_month, it) }) {
+                        onShow(YearMonth(month.year, it))
+                    }
+                    Picker("${month.year}", years.toList(), { "$it" }) {
+                        onShow(YearMonth(it, number))
+                    }
                 }
                 BarButton(onClick = { onShow(month.plusMonths(1)) }) {
                     Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(Res.string.calendar_next))
                 }
-                Picker(stringResource(Res.string.calendar_month, number), months, { stringResource(Res.string.calendar_month, it) }) {
-                    onShow(YearMonth(month.year, it))
-                }
-                Picker(stringResource(Res.string.calendar_year, month.year), years.toList(), { "$it" }) {
-                    onShow(YearMonth(it, number))
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    lunarRange(month),
+                    Modifier.weight(1f).padding(end = Spacing.md),
+                    fontSize = FontSize.sm,
+                    color = Color.White.copy(alpha = Alpha.ON_TOP_BAR),
+                )
+                BarButton(onClick = onToday, filled = true) {
+                    Text(stringResource(Res.string.calendar_today), fontWeight = FontWeight.SemiBold, fontSize = FontSize.sm)
                 }
             }
         }
@@ -127,7 +129,7 @@ private fun Picker(label: String, values: List<Int>, name: @Composable (Int) -> 
     Box {
         BarButton(onClick = { open = true }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(label, fontSize = FontSize.sm, fontWeight = FontWeight.Medium, maxLines = 1)
+                Text(label, fontFamily = serifFamily(), fontSize = FontSize.xxl, maxLines = 1)
                 Icon(Icons.Outlined.ExpandMore, contentDescription = null)
             }
         }

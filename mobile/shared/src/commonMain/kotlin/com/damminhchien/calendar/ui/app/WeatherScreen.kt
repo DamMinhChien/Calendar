@@ -15,12 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -33,7 +29,6 @@ import calendar.shared.generated.resources.weather_here
 import calendar.shared.generated.resources.weather_home
 import calendar.shared.generated.resources.weather_next_days
 import calendar.shared.generated.resources.weather_next_hours
-import calendar.shared.generated.resources.weather_reload
 import calendar.shared.generated.resources.weather_source
 import com.damminhchien.calendar.ui.Alpha
 import com.damminhchien.calendar.ui.BorderWidth
@@ -55,17 +50,14 @@ private const val HOUR_LABEL_STEP = 4
 /** Trên: thời tiết nơi đang đứng. Dưới: thời tiết ở quê (Cường Lợi, Thái Nguyên). */
 @Composable
 internal fun WeatherScreen() {
-    var reload by remember { mutableIntStateOf(0) }
-    val here by rememberHereWeather(reload)
-    val home by rememberHomeWeather(reload)
+    val here by rememberHereWeather()
+    val home by rememberHomeWeather()
+    val actions = LocalAppActions.current
     val muted = LocalPalette.current.muted
-    Page {
+    Page(onRefresh = { refreshWeather(actions) }) {
         PlaceWeather(stringResource(Res.string.weather_here), here)
         PlaceWeather(stringResource(Res.string.weather_home), home)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.weather_source), Modifier.weight(1f), fontSize = FontSize.sm, color = muted)
-            TextButton(onClick = { reload++ }) { Text(stringResource(Res.string.weather_reload)) }
-        }
+        Text(stringResource(Res.string.weather_source), fontSize = FontSize.sm, color = muted)
     }
 }
 

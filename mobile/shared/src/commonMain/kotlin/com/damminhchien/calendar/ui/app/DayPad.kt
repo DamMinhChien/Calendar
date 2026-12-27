@@ -92,7 +92,7 @@ private fun DayWeather(date: LocalDate, today: LocalDate, modifier: Modifier = M
     val palette = LocalPalette.current
     val actions = LocalAppActions.current
     val granted = actions.locationGranted
-    val state by if (granted) rememberHereWeather(0) else rememberHomeWeather(0)
+    val state by if (granted) rememberHereWeather() else rememberHomeWeather()
     val forecast = (state as? WeatherState.Ready)?.weather?.days
         ?.firstOrNull { it.day == date.day && it.month == date.month.number && it.year == date.year }
     if (date != today && forecast == null) return
