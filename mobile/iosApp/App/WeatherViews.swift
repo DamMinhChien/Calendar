@@ -1,23 +1,16 @@
 import SwiftUI
 import CalendarCore
 
-func loadWeather(_ place: Coordinates) async -> Weather? {
-    guard let url = URL(string: WeatherKt.weatherUrl(place: place)),
-          let (data, _) = try? await URLSession.shared.data(from: url),
-          let json = String(data: data, encoding: .utf8) else { return nil }
-    return WeatherKt.parseWeather(json: json)
-}
-
-private let kindStyles: [String: (label: String, symbol: String, color: Color)] = [
-    "CLEAR": ("Trời quang", "sun.max", Palette.warm),
-    "PARTLY_CLOUDY": ("Ít mây", "cloud.sun", Palette.warm),
-    "CLOUDY": ("Nhiều mây", "cloud", Palette.muted),
-    "FOG": ("Sương mù", "cloud.fog", Palette.muted),
-    "DRIZZLE": ("Mưa phun", "cloud.drizzle", Palette.rain),
-    "RAIN": ("Mưa", "cloud.rain", Palette.rain),
-    "SNOW": ("Tuyết", "snowflake", Palette.rain),
-    "SHOWERS": ("Mưa rào", "cloud.heavyrain", Palette.rain),
-    "THUNDERSTORM": ("Dông", "cloud.bolt.rain", Palette.warm),
+private let kindStyles: [String: (symbol: String, color: Color)] = [
+    "CLEAR": ("sun.max", Palette.warm),
+    "PARTLY_CLOUDY": ("cloud.sun", Palette.warm),
+    "CLOUDY": ("cloud", Palette.muted),
+    "FOG": ("cloud.fog", Palette.muted),
+    "DRIZZLE": ("cloud.drizzle", Palette.rain),
+    "RAIN": ("cloud.rain", Palette.rain),
+    "SNOW": ("snowflake", Palette.rain),
+    "SHOWERS": ("cloud.heavyrain", Palette.rain),
+    "THUNDERSTORM": ("cloud.bolt.rain", Palette.warm),
 ]
 
 private func degrees(_ value: Double) -> Int { Int(value.rounded()) }
@@ -34,43 +27,78 @@ struct WeatherIcon: View {
     }
 }
 
-/// Nhiệt độ hiện tại, các chỉ số, đường 24 giờ và dự báo 7 ngày.
-struct WeatherDetails: View {
-    let weather: Weather
+func weatherLabel(_ kind: WeatherKind) -> String { tr("weather_\(kind.name.lowercased())") }
+
+func temperatureRange(_ min: Double, _ max: Double) -> String { "\(degrees(min))° - \(degrees(max))°C" }
+
+/// Thời tiết hiện tại: biểu tượng, nhãn, nhiệt độ lớn, các chỉ số.
+struct WeatherSummary: View {
+    let state: WeatherState
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                WeatherIcon(kind: weather.kind)
-                Text(kindStyles[weather.kind.name]?.label ?? "").font(.sans(14, .bold))
-                Spacer()
-                VStack(alignment: .trailing) {
-                    Text("\(degrees(weather.temperature))°C").font(.sans(40, .bold)).foregroundStyle(Palette.heroAccent)
-                    Text("\(degrees(weather.min))° - \(degrees(weather.max))°C").font(.sans(12, .semibold)).foregroundStyle(Palette.heroSoft)
-                }
-            }
-            Text(metrics).font(.sans(12)).foregroundStyle(Palette.heroSoft)
-            if weather.hours.count > 1 {
-                sectionLabel("24 giờ tới")
-                HourChart(hours: weather.hours)
-            }
-            if !weather.days.isEmpty {
-                sectionLabel("7 ngày tới")
-                dayStrip
+            switch state {
+            case .loading:
+                ProgressView()
+            case .noPermission:
+                Text(tr("weather_no_permission")).font(.sans(13))
+                Button(tr("weather_allow")) { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+                    .font(.sans(14, .semibold))
+                    .foregroundStyle(Palette.surface)
+                    .buttonStyle(.borderedProminent)
+            case .noLocation:
+                Text(tr("weather_no_location")).font(.sans(13))
+            case .failed:
+                Text(tr("weather_failed")).font(.sans(13))
+            case .ready(let weather):
+                headline(weather)
+                Text(metrics(weather)).font(.sans(12)).foregroundStyle(Palette.heroSoft)
             }
         }
     }
 
-    private var metrics: String {
+    private func headline(_ weather: Weather) -> some View {
+        HStack(spacing: 10) {
+            WeatherIcon(kind: weather.kind)
+            Text(weatherLabel(weather.kind)).font(.sans(14, .bold))
+            Spacer()
+            VStack(alignment: .trailing) {
+                Text("\(degrees(weather.temperature))°C").font(.sans(40, .bold)).foregroundStyle(Palette.heroAccent)
+                Text(temperatureRange(weather.min, weather.max)).font(.sans(12, .semibold)).foregroundStyle(Palette.heroSoft)
+            }
+        }
+    }
+
+    private func metrics(_ weather: Weather) -> String {
         var items = [
-            "💧 \(weather.humidity)% độ ẩm",
-            "🌧️ \(weather.precipitation) mm",
-            "💨 \(degrees(weather.windSpeed)) km/h",
-            "🌡️ Cảm giác \(degrees(weather.feelsLike))°C",
+            "💧 " + tr("weather_humidity", weather.humidity),
+            "🌧️ " + tr("weather_rain_amount", weather.precipitation),
+            "💨 " + tr("weather_wind", degrees(weather.windSpeed)),
+            "🌡️ " + tr("weather_feels", degrees(weather.feelsLike)),
         ]
-        if let uv = weather.uvIndex { items.append("☀️ UV \(uv.doubleValue)") }
-        if let chance = weather.rainChance { items.append("☂️ Khả năng mưa \(chance.intValue)%") }
-        return items.joined(separator: "   ")
+        if let uv = weather.uvIndex { items.append("☀️ " + tr("weather_uv", uv.doubleValue)) }
+        if let chance = weather.rainChance { items.append("☂️ " + tr("weather_rain_chance", chance.intValue)) }
+        // Khoảng trắng không ngắt để mỗi chỉ số nằm trọn một dòng.
+        return items.map { $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: "   ")
+    }
+}
+
+/// Đường 24 giờ và dự báo 7 ngày.
+struct WeatherForecast: View {
+    let weather: Weather
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if weather.hours.count > 1 {
+                sectionLabel(tr("weather_next_hours"))
+                HourChart(hours: weather.hours)
+            }
+            if !weather.days.isEmpty {
+                sectionLabel(tr("weather_next_days"))
+                dayStrip
+            }
+        }
     }
 
     private func sectionLabel(_ text: String) -> some View {
