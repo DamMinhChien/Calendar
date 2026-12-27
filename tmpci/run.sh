@@ -21,9 +21,7 @@ P
 }
 up() { adb shell input swipe 500 1800 500 600 600; sleep 3; }
 shot weather
-up; shot weather-2
 tap "Lịch"; sleep 6; shot calendar
 up; shot calendar-2
-adb shell cmd uimode night yes; sleep 8; shot calendar-dark
-tap "Thời tiết"; sleep 8; shot weather-dark
+tap "Thời tiết"; sleep 2; shot weather-back
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime" -A12 | head -60
