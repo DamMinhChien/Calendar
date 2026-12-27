@@ -45,6 +45,7 @@ struct WeatherSummary: View {
                 Text(tr("weather_no_permission")).font(.sans(13))
                 Button(tr("weather_allow")) { openURL(URL(string: UIApplication.openSettingsURLString)!) }
                     .font(.sans(14, .semibold))
+                    .foregroundStyle(Palette.surface)
                     .buttonStyle(.borderedProminent)
             case .noLocation:
                 Text(tr("weather_no_location")).font(.sans(13))
