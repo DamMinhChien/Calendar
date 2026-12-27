@@ -1,0 +1,55 @@
+name: tmp iOS shots
+on:
+  push:
+    branches: [tmp/ios-shots]
+concurrency:
+  group: tmp-ios-shots
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: brew install xcodegen
+      - name: Boot
+        run: |
+          xcrun simctl list devices available | grep iPhone
+          ID=$(xcrun simctl list devices available | grep "iPhone" | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          echo "ID=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID"
+      - name: Build
+        working-directory: mobile/iosApp
+        run: |
+          set -o pipefail
+          chmod +x scripts/build-core.sh ../gradlew
+          xcodegen
+          xcodebuild build -project Calendar.xcodeproj -scheme Calendar -destination "id=$ID" -derivedDataPath /tmp/dd \
+            CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO | grep -vE '^    ' 
+      - name: Shoot
+        run: |
+          B=com.damminhchien.calendar
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" /tmp/dd/Build/Products/Debug-iphonesimulator/Calendar.app
+          xcrun simctl privacy "$ID" grant location $B
+          xcrun simctl location "$ID" set 21.0285,105.8542
+          xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          mkdir -p /tmp/out
+          shot() { n=$1; w=$2; shift 2; xcrun simctl terminate "$ID" $B 2>/dev/null || true
+            xcrun simctl launch "$ID" $B "$@"; sleep "$w"; xcrun simctl io "$ID" screenshot "/tmp/out/$n.png"; }
+          shot warmup 40 -shotTab 0
+          rm /tmp/out/warmup.png
+          shot ios-weather 20 -shotTab 0 -appDarkMode light
+          shot ios-calendar 10 -shotTab 1 -appDarkMode light
+          shot ios-calendar-bottom 10 -shotTab 1 -shotBottom YES -appDarkMode light
+          shot ios-weather-dark 15 -shotTab 0 -appDarkMode dark
+          shot ios-calendar-dark 10 -shotTab 1 -appDarkMode dark
+      - name: Push shots
+        run: |
+          cd /tmp/out && git init -q -b out && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots $GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64)" push -f "https://github.com/$GITHUB_REPOSITORY" out:tmp/ios-shots-out

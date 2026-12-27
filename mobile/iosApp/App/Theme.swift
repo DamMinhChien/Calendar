@@ -84,6 +84,7 @@ struct Page<Content: View>: View {
             }
             .padding(12)
         }
+        .modifier(ShotAnchor())
         .foregroundStyle(Palette.ink)
         .font(.sans(14))
         .background(
@@ -100,5 +101,13 @@ extension View {
             .background(color, in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Palette.line))
             .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
+    }
+}
+
+private struct ShotAnchor: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17, *), UserDefaults.standard.bool(forKey: "shotBottom") {
+            content.defaultScrollAnchor(.bottom)
+        } else { content }
     }
 }
