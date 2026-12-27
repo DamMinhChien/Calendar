@@ -131,6 +131,7 @@ final class WeatherStore: NSObject, ObservableObject, CLLocationManagerDelegate 
 }
 
 private func loadWeather(_ place: Coordinates) async -> WeatherState {
+    NSLog("SHOT fetch \(place.latitude)")
     guard let url = URL(string: WeatherKt.weatherUrl(place: place)),
           let (data, _) = try? await URLSession.shared.data(from: url),
           let json = String(data: data, encoding: .utf8),

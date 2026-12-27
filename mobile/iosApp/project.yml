@@ -67,7 +67,20 @@ targets:
         BUNDLE_LOADER: "$(TEST_HOST)"
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Calendar.app/Calendar"
 
+  ShotTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [ShotTests]
+    dependencies: [{ target: Calendar }]
+    settings:
+      base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: com.damminhchien.calendar.Shots }
+
 schemes:
+  Shots:
+    build:
+      targets: { Calendar: all, ShotTests: [test] }
+    test:
+      targets: [ShotTests]
   Calendar:
     build:
       targets:

@@ -85,6 +85,7 @@ struct Page<Content: View>: View {
             }
             .padding(12)
         }
+        .modifier(ShotAnchor())
         .modifier(PullToRefresh(store: refreshing))
         // Che nội dung cuộn dưới thanh trạng thái.
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -122,5 +123,13 @@ extension View {
                     .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
             )
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Palette.line))
+    }
+}
+
+private struct ShotAnchor: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17, *), UserDefaults.standard.bool(forKey: "shotBottom") {
+            content.defaultScrollAnchor(.bottom)
+        } else { content }
     }
 }

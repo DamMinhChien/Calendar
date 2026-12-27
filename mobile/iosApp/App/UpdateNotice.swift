@@ -16,12 +16,13 @@ final class UpdateNotice: ObservableObject {
         guard let url = URL(string: "https://api.github.com/repos/\(AppInfo.shared.GITHUB_REPO)/releases?per_page=100"),
               let (data, _) = try? await URLSession.shared.data(from: url),
               let json = String(data: data, encoding: .utf8) else { return }
+        NSLog("SHOT releases \(data.count)")
         let result = UpdateCheckKt.checkReleases(json: json, currentVersion: appVersion)
         if let available = result as? UpdateResultAvailable { release = available.release }
     }
 }
 
-let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+let appVersion = UserDefaults.standard.string(forKey: "shotVersion") ?? Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
 
 /// iOS không tự cài được nên chỉ dẫn tới trang phát hành.
 struct UpdateAlert: ViewModifier {

@@ -8,15 +8,16 @@ struct CalendarApp: App {
     @StateObject private var updates = UpdateNotice()
     @Environment(\.scenePhase) private var phase
 
+    @State private var tab = UserDefaults.standard.integer(forKey: "shotTab")
     var body: some Scene {
         WindowGroup {
-            TabView {
+            TabView(selection: $tab) {
                 WeatherScreen()
-                    .tabItem { Label(tr("nav_weather"), systemImage: "sun.max") }
+                    .tabItem { Label(tr("nav_weather"), systemImage: "sun.max") }.tag(0)
                 CalendarScreen()
-                    .tabItem { Label(tr("nav_calendar"), systemImage: "calendar") }
+                    .tabItem { Label(tr("nav_calendar"), systemImage: "calendar") }.tag(1)
                 SettingsScreen()
-                    .tabItem { Label(tr("nav_settings"), systemImage: "gearshape") }
+                    .tabItem { Label(tr("nav_settings"), systemImage: "gearshape") }.tag(2)
             }
             .environmentObject(weather)
             .task(id: phase) {

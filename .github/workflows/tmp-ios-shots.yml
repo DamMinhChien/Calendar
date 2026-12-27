@@ -1,0 +1,86 @@
+name: tmp iOS shots
+on:
+  push:
+    branches: [tmp/ios-shots2]
+concurrency:
+  group: tmp-ios-shots2
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: brew install xcodegen
+      - name: Boot
+        run: |
+          xcrun simctl list devices available | grep iPhone
+          ID=$(xcrun simctl list devices available | grep "iPhone" | head -n 1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          echo "ID=$ID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$ID"
+      - name: Build
+        working-directory: mobile/iosApp
+        run: |
+          set -o pipefail
+          chmod +x scripts/build-core.sh ../gradlew
+          xcodegen
+          xcodebuild build -project Calendar.xcodeproj -scheme Calendar -destination "id=$ID" -derivedDataPath /tmp/dd \
+            CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO | grep -vE '^    ' 
+      - name: Shoot
+        run: |
+          B=com.damminhchien.calendar
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" /tmp/dd/Build/Products/Debug-iphonesimulator/Calendar.app
+          xcrun simctl privacy "$ID" grant location $B
+          xcrun simctl location "$ID" set 21.0285,105.8542
+          xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 || true
+          mkdir -p /tmp/out; plutil -p /tmp/dd/Build/Products/Debug-iphonesimulator/Calendar.app/Info.plist | grep -A3 -E 'UIDeviceFamily|ShortVersion|BundleVersion' > /tmp/out/plist.txt; ls /tmp/dd/Build/Products/Debug-iphonesimulator/Calendar.app >> /tmp/out/plist.txt; sw_vers; uptime
+          shot() { n=$1; w=$2; shift 2; xcrun simctl terminate "$ID" $B 2>/dev/null || true
+            xcrun simctl launch "$ID" $B "$@"; sleep "$w"; xcrun simctl io "$ID" screenshot "/tmp/out/$n.png"; }
+          shot warmup 90 -shotTab 0
+          rm /tmp/out/warmup.png
+          VI='-AppleLanguages (vi) -appDarkMode light'
+          EN='-AppleLanguages (en) -appDarkMode light'
+          shot ios-weather 40 -shotTab 0 $VI
+          shot ios-calendar 10 -shotTab 1 $VI
+          shot ios-calendar-bottom 30 -shotTab 1 -shotBottom YES $VI
+          shot ios-settings 6 -shotTab 2 $VI
+          shot en-weather 30 -shotTab 0 $EN
+          shot en-calendar 10 -shotTab 1 $EN
+          shot dark-calendar 15 -shotTab 1 -AppleLanguages "(vi)" -appDarkMode dark
+          xcrun simctl privacy "$ID" revoke location $B
+          shot denied-weather 30 -shotTab 0 $VI
+          xcrun simctl spawn "$ID" log show --last 15m --predicate 'eventMessage CONTAINS "SHOT "' --style compact > /tmp/out/log.txt || true
+          uptime
+      - name: Flow test
+        continue-on-error: true
+        timeout-minutes: 10
+        working-directory: mobile/iosApp
+        run: |
+          xcrun simctl privacy "$ID" grant location com.damminhchien.calendar
+          xcodebuild test -project Calendar.xcodeproj -scheme Shots -destination "id=$ID" -derivedDataPath /tmp/dd CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO > /tmp/test.txt 2>&1 || true
+          grep -E "error:|passed|failed|SHOT" /tmp/test.txt | tail -40 | tee /tmp/out/test.txt
+          xcrun simctl spawn "$ID" log show --last 6m --predicate 'eventMessage CONTAINS "SHOT"' --style compact > /tmp/out/flow-log.txt || true
+      - name: Shoot small phone
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          B=com.damminhchien.calendar
+          S=$(xcrun simctl create small "iPhone SE (3rd generation)")
+          xcrun simctl boot "$S"; xcrun simctl bootstatus "$S" -b
+          xcrun simctl install "$S" /tmp/dd/Build/Products/Debug-iphonesimulator/Calendar.app
+          xcrun simctl privacy "$S" grant location $B
+          go() { n=$1; w=$2; shift 2; xcrun simctl terminate "$S" $B || true; xcrun simctl launch "$S" $B "$@"; sleep "$w"; xcrun simctl io "$S" screenshot "/tmp/out/$n.png"; }
+          go se-calendar 45 -shotTab 1 -AppleLanguages "(vi)" -appDarkMode light
+          go se-calendar-en 15 -shotTab 1 -AppleLanguages "(en)" -appDarkMode light
+          go se-weather 15 -shotTab 0 -AppleLanguages "(vi)" -appDarkMode light
+      - name: Push shots
+        if: always()
+        run: |
+          cd /tmp/out && git init -q -b out && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "shots $GITHUB_SHA"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64)" push -f "https://github.com/$GITHUB_REPOSITORY" out:tmp/ios-shots2-out

@@ -26,7 +26,7 @@ private struct DayInfo {
 /// Bố cục như trang web: thanh tháng xanh, lưới lịch giấy, tờ lịch xé, mục sắp tới.
 struct CalendarScreen: View {
     @State private var month = Date()
-    @State private var selected = Date()
+    @State private var selected = Date().addingTimeInterval(86400 * UserDefaults.standard.double(forKey: "shotDay"))
     @EnvironmentObject private var weather: WeatherStore
 
     private var monthStart: Date {
