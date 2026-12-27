@@ -16,8 +16,7 @@ final class UpdateNotice: ObservableObject {
         guard let url = URL(string: "https://api.github.com/repos/\(AppInfo.shared.GITHUB_REPO)/releases?per_page=100"),
               let (data, _) = try? await URLSession.shared.data(from: url),
               let json = String(data: data, encoding: .utf8) else { return }
-        let result = UpdateCheckKt.checkReleases(json: json, currentVersion: appVersion)
-        if let available = result as? UpdateResultAvailable { release = available.release_ } // release_: tên release đã là của Objective-C
+        if let newer = NewerReleaseKt.newerRelease(json: json, currentVersion: appVersion) { release = newer }
     }
 }
 
