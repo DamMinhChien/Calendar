@@ -1,0 +1,38 @@
+name: tmp ios ipa
+on:
+  push:
+    branches: [tmp/ios-ipa]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: mobile
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - run: brew install xcodegen
+      - run: ./gradlew :core:linkReleaseFrameworkIosArm64
+      - run: bash iosApp/scripts/package-ipa.sh "0.2.0"
+      - name: Inspect
+        run: |
+          xcodebuild -version; xcodebuild -showsdks | grep iphoneos
+          shasum -a 256 -c calendar-0.2.0-unsigned.ipa.sha256
+          mkdir /tmp/x && unzip -q calendar-0.2.0-unsigned.ipa -d /tmp/x
+          find /tmp/x -maxdepth 4; ls -l calendar-*
+          plutil -p /tmp/x/Payload/Calendar.app/Info.plist
+          vtool -show-build /tmp/x/Payload/Calendar.app/Calendar
+          codesign -dv /tmp/x/Payload/Calendar.app 2>&1 || true
+          if ls /tmp/x/Payload/Calendar.app/embedded.mobileprovision; then exit 1; fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ipa-test
+          path: mobile/calendar-*
+          retention-days: 3
