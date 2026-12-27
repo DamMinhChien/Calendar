@@ -2,7 +2,7 @@ name: App iOS CI
 
 on:
   push:
-    branches: [main, dev, ios-final]
+    branches: [main, dev]
     paths: ["mobile/**", ".github/workflows/app-ios-ci.yml"]
   pull_request:
     branches: [main, dev]
@@ -95,4 +95,3 @@ jobs:
           name: calendar-ios-ipa
           path: mobile/iosApp/build/Calendar.ipa
           retention-days: 7
-
