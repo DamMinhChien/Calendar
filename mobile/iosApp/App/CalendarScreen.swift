@@ -1,7 +1,7 @@
 import SwiftUI
 import CalendarCore
 
-private let weekdays = ["Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật"]
+private let ringCount = 7
 private let gregorian = Calendar(identifier: .gregorian)
 
 private struct DayInfo {
@@ -27,6 +27,7 @@ private struct DayInfo {
 struct CalendarScreen: View {
     @State private var month = Date()
     @State private var selected = Date()
+    @EnvironmentObject private var weather: WeatherStore
 
     private var monthStart: Date {
         gregorian.date(from: gregorian.dateComponents([.year, .month], from: month))!
@@ -44,6 +45,7 @@ struct CalendarScreen: View {
         Page {
             VStack(spacing: 0) {
                 monthBar
+                rings
                 grid
             }
             .background(Palette.surface)
@@ -60,8 +62,8 @@ struct CalendarScreen: View {
         let last = DayInfo(gregorian.date(byAdding: DateComponents(month: 1, day: -1), to: monthStart)!)
         let range = first.lunar.month == last.lunar.month ? "\(first.lunar.month)" : "\(first.lunar.month) - \(last.lunar.month)"
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Tháng \(String(first.month)), \(String(first.year))").font(.serif(24))
-            Text("Tháng \(range) Âm lịch · năm \(LunarCalendarKt.canChiYear(year: first.lunar.year))").font(.sans(12)).opacity(0.85)
+            Text(tr("calendar_month_title", first.month, first.year)).font(.serif(24))
+            Text(tr("calendar_lunar_months", range, LunarCalendarKt.canChiYear(year: first.lunar.year))).font(.sans(12)).opacity(0.85)
             // Máy hẹp không đủ chỗ một hàng thì xuống hai hàng.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
@@ -81,17 +83,17 @@ struct CalendarScreen: View {
     }
 
     @ViewBuilder private var moveButtons: some View {
-        barButton { move(-1) } label: { Image(systemName: "chevron.left") }
+        barButton { move(-1) } label: { Image(systemName: "chevron.left").accessibilityLabel(tr("calendar_previous")) }
         barButton(filled: true) {
             selected = Date()
             month = Date()
-        } label: { Text("Hôm nay").font(.sans(12, .semibold)).fixedSize() }
-        barButton { move(1) } label: { Image(systemName: "chevron.right") }
+        } label: { Text(tr("calendar_today")).font(.sans(12, .semibold)).fixedSize() }
+        barButton { move(1) } label: { Image(systemName: "chevron.right").accessibilityLabel(tr("calendar_next")) }
     }
 
     @ViewBuilder private func monthYearMenus(_ first: DayInfo) -> some View {
-        barMenu("Tháng", value: Int(first.month), options: Array(1...12)) { show(month: $0, year: Int(first.year)) }
-        barMenu("Năm", value: Int(first.year), options: Array(1950...2050)) { show(month: Int(first.month), year: $0) }
+        barMenu("calendar_month", value: Int(first.month), options: Array(1...12)) { show(month: $0, year: Int(first.year)) }
+        barMenu("calendar_year", value: Int(first.year), options: Array(1950...2050)) { show(month: Int(first.month), year: $0) }
     }
 
     private func barButton<Label: View>(filled: Bool = false, action: @escaping () -> Void, @ViewBuilder label: () -> Label) -> some View {
@@ -105,14 +107,14 @@ struct CalendarScreen: View {
         }
     }
 
-    private func barMenu(_ title: String, value: Int, options: [Int], onSelect: @escaping (Int) -> Void) -> some View {
+    private func barMenu(_ key: String, value: Int, options: [Int], onSelect: @escaping (Int) -> Void) -> some View {
         Menu {
-            Picker(title, selection: Binding(get: { value }, set: onSelect)) {
-                ForEach(options, id: \.self) { Text("\(title) \(String($0))").tag($0) }
+            Picker(tr(key, value), selection: Binding(get: { value }, set: onSelect)) {
+                ForEach(options, id: \.self) { Text(tr(key, $0)).tag($0) }
             }
         } label: {
             HStack(spacing: 4) {
-                Text("\(title) \(String(value))").font(.sans(12, .semibold)).fixedSize()
+                Text(tr(key, value)).font(.sans(12, .semibold)).fixedSize()
                 Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
             }
             .foregroundStyle(.white)
@@ -123,14 +125,30 @@ struct CalendarScreen: View {
         }
     }
 
+    /// Hàng khoen đôi của lịch để bàn.
+    private var rings: some View {
+        HStack(spacing: 0) {
+            ForEach(0..<ringCount, id: \.self) { _ in
+                HStack(spacing: 4) {
+                    Capsule().frame(width: 6, height: 12)
+                    Capsule().frame(width: 6, height: 12)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .foregroundStyle(Palette.inkSoft)
+        .frame(height: 20)
+        .accessibilityHidden(true)
+    }
+
     private var grid: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 1), count: 7)
         return VStack(spacing: 0) {
             LazyVGrid(columns: columns, spacing: 0) {
-                ForEach(weekdays.indices, id: \.self) { index in
-                    Text(weekdays[index])
+                ForEach(1...7, id: \.self) { index in
+                    Text(tr("calendar_weekdays_\(index)"))
                         .font(.sans(10, .semibold))
-                        .foregroundStyle(index == 6 ? Palette.accent : Palette.ink)
+                        .foregroundStyle(index == 7 ? Palette.accent : Palette.inkSoft)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .padding(.vertical, 8)
@@ -181,18 +199,30 @@ struct CalendarScreen: View {
         .onTapGesture { selected = date }
     }
 
+    /// Không đủ chỗ một hàng thì chia hai hàng.
     private var legend: some View {
-        HStack(spacing: 14) {
-            HStack(spacing: 5) {
-                Circle().fill(Palette.today).frame(width: 12, height: 12)
-                Text("Hôm nay")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { legendDays; legendLunar }
+            VStack(spacing: 4) {
+                HStack(spacing: 14) { legendDays }
+                HStack(spacing: 14) { legendLunar }
             }
-            legendItem("12", Palette.accent, "Chủ nhật / Lễ")
-            legendItem("1/11", Palette.accent, "Mùng 1, Rằm")
-            legendItem("12", Palette.ink, "Ngày âm")
         }
         .font(.sans(11))
         .foregroundStyle(Palette.muted)
+    }
+
+    @ViewBuilder private var legendDays: some View {
+        HStack(spacing: 5) {
+            Circle().fill(Palette.today).frame(width: 12, height: 12)
+            Text(tr("legend_today"))
+        }
+        legendItem("12", Palette.accent, tr("legend_holiday"))
+    }
+
+    @ViewBuilder private var legendLunar: some View {
+        legendItem("1/11", Palette.accent, tr("legend_moon"))
+        legendItem("12", Palette.ink, tr("legend_lunar"))
     }
 
     private func legendItem(_ sample: String, _ color: Color, _ label: String) -> some View {
@@ -204,7 +234,7 @@ struct CalendarScreen: View {
 
     private var dayPad: some View {
         let info = DayInfo(selected)
-        let weekday = weekdays[(gregorian.component(.weekday, from: selected) + 5) % 7]
+        let weekday = tr("calendar_weekday_names_\((gregorian.component(.weekday, from: selected) + 5) % 7 + 1)")
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading) {
@@ -214,9 +244,9 @@ struct CalendarScreen: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing) {
-                    Text("ÂM LỊCH").font(.sans(11, .semibold)).foregroundStyle(Palette.heroSoft)
+                    Text(tr("calendar_lunar_label").uppercased()).font(.sans(11, .semibold)).foregroundStyle(Palette.heroSoft)
                     Text("\(info.lunar.day)").font(.serif(34)).foregroundStyle(Palette.heroAccent)
-                    Text("Tháng \(info.lunar.month)\(info.lunar.leap ? " (nhuận)" : "") · \(LunarCalendarKt.canChiYear(year: info.lunar.year))")
+                    Text("\(tr("calendar_month", info.lunar.month))\(info.lunar.leap ? tr("calendar_leap") : "") · \(LunarCalendarKt.canChiYear(year: info.lunar.year))")
                         .foregroundStyle(Palette.heroSoft)
                 }
             }
@@ -226,27 +256,56 @@ struct CalendarScreen: View {
             ForEach(info.events, id: \.id) { event in
                 Text("\(event.icon) \(event.name)").font(.sans(13, .semibold)).foregroundStyle(Palette.heroAccent)
             }
+            dayWeather(info)
         }
         .padding(16)
         .paperCard(Palette.hero)
+    }
+
+    /// Hôm nay: thời tiết hiện tại; các ngày còn trong dự báo: nhiệt độ thấp cao; xa hơn thì không hiện.
+    @ViewBuilder private func dayWeather(_ info: DayInfo) -> some View {
+        let state = weather.locationGranted ? weather.here : weather.home
+        let isToday = gregorian.isDateInToday(selected)
+        let forecast = dayForecast(state, info)
+        if isToday || forecast != nil {
+            Rectangle().fill(Palette.heroLine).frame(height: 1)
+            Text("\(tr("nav_weather")) · \(tr(weather.locationGranted ? "weather_here" : "weather_home"))".uppercased())
+                .font(.sans(11, .semibold))
+                .foregroundStyle(Palette.heroSoft)
+            if isToday {
+                WeatherSummary(state: state)
+            } else if let forecast {
+                HStack(spacing: 10) {
+                    WeatherIcon(kind: forecast.kind)
+                    Text(weatherLabel(forecast.kind)).font(.sans(14, .bold))
+                    Spacer()
+                    Text(temperatureRange(forecast.min, forecast.max)).font(.sans(18, .bold)).foregroundStyle(Palette.heroAccent)
+                }
+            }
+        }
+    }
+
+    private func dayForecast(_ state: WeatherState, _ info: DayInfo) -> DayForecast? {
+        guard case .ready(let weather) = state else { return nil }
+        return weather.days.first { $0.day == info.day && $0.month == info.month && $0.year == info.year }
     }
 
     private var upcoming: some View {
         let now = DayInfo(Date())
         let items = CalendarEventsKt.upcomingEvents(day: now.day, month: now.month, year: now.year, daysAhead: 60, limit: 3)
         return VStack(alignment: .leading, spacing: 8) {
-            Text("Sắp tới").font(.serif(18))
+            Text(tr("upcoming_title")).font(.serif(18))
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 Divider()
                 HStack(spacing: 12) {
                     VStack {
                         Text("\(item.day)").font(.serif(20)).foregroundStyle(item.event.isOffDay ? Palette.accent : Palette.ink)
-                        Text("Th\(item.month)").font(.sans(10)).foregroundStyle(Palette.muted)
+                        Text(tr("calendar_month_short", item.month)).font(.sans(10)).foregroundStyle(Palette.muted)
                     }
                     .frame(width: 40)
                     Text("\(item.event.icon) \(item.event.shortName)").font(.sans(13, .medium))
                     Spacer()
-                    Text(item.daysUntil == 0 ? "Hôm nay" : "\(item.daysUntil) ngày")
+                    Text(item.daysUntil == 0 ? tr("calendar_today") : tr("upcoming_days", item.daysUntil))
                         .font(.sans(11))
                         .foregroundStyle(Palette.muted)
                         .padding(.horizontal, 6)

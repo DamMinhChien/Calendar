@@ -7,6 +7,7 @@ enum Palette {
     static let background = color(0xF4FAF6, 0x111713)
     static let surface = color(0xFFFFFF, 0x18201B)
     static let ink = color(0x1B2620, 0xE9F1EB)
+    static let inkSoft = color(0x3D4A42, 0xC5D3C9)
     static let muted = color(0x5F6B63, 0x9AAA9F)
     static let line = color(0xDDE5DD, 0x2B382F)
     static let button = color(0xCBD6CC, 0x3B4A40)
@@ -67,7 +68,7 @@ struct Page<Content: View>: View {
                     if let logo = UIImage(named: "logo.png") {
                         Image(uiImage: logo).resizable().frame(width: 36, height: 36)
                     }
-                    Text("Lịch Vạn Niên").font(.serif(20))
+                    Text(tr("app_title")).font(.serif(20))
                     Spacer()
                     Button {
                         darkMode = scheme == .dark ? "light" : "dark"
@@ -78,7 +79,7 @@ struct Page<Content: View>: View {
                             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.button))
                     }
                     .foregroundStyle(Palette.ink)
-                    .accessibilityLabel("Đổi giao diện sáng tối")
+                    .accessibilityLabel(tr(scheme == .dark ? "toggle_to_light" : "toggle_to_dark"))
                 }
                 content
             }
