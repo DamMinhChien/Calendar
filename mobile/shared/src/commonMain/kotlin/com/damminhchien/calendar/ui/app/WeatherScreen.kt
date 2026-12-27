@@ -112,7 +112,7 @@ private fun HourChart(hours: List<HourForecast>, modifier: Modifier = Modifier) 
             }
             val line = Path().apply {
                 moveTo(points.first().x, points.first().y)
-                points.zipWithNext { from, to ->
+                for ((from, to) in points.zipWithNext()) {
                     val middle = (from.x + to.x) / 2
                     cubicTo(middle, from.y, middle, to.y, to.x, to.y)
                 }
